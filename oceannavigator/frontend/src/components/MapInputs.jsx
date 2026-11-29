@@ -14,39 +14,47 @@ import { useTranslation } from "react-i18next";
 
 import { MapSettingsContext } from "../contexts/MapContext.jsx";
 
-export default function MapInputs(props) {
-  const { mapSettings, setMapSettings } = useContext(MapSettingsContext);
+export default function MapInputs({
+  dataset0,
+  dataset1,
+  updateDataset0,
+  updateDataset1,
+  uiSettings,
+  updateUI,
+  compareDatasets,
+  action,
+  showCompare,
+  show,
+}) {
+  const { mapSettings, updateMapSettings } = useContext(MapSettingsContext);
   const { t } = useTranslation();
 
-  const drawingTools = props.uiSettings.showDrawingTools ? (
+  const drawingTools = uiSettings.showDrawingTools ? (
     <DrawingTools
-      uiSettings={props.uiSettings}
-      updateUI={props.updateUI}
-      action={props.action}
+      uiSettings={uiSettings}
+      updateUI={updateUI}
+      action={action}
     />
   ) : null;
 
-  const observationTools = props.uiSettings.showObservationTools ? (
+  const observationTools = uiSettings.showObservationTools ? (
     <ObservationTools
-      action={props.action}
-      uiSettings={props.uiSettings}
-      updateUI={props.updateUI}
+      action={action}
+      uiSettings={uiSettings}
+      updateUI={updateUI}
     />
   ) : null;
 
-  const hideDataSwitch = props.showCompare ? (
+  const hideDataSwitch = showCompare ? (
     <OverlayTrigger
       placement="top"
       overlay={<Tooltip id="tooltip">{t("Hide Data Layer")}</Tooltip>}
     >
       <Button
         className="hide-data-button"
-        onClick={() => {
-          setMapSettings((prevMapSettings) => ({
-            ...prevMapSettings,
-            hideDataLayer: !mapSettings.hideDataLayer,
-          }));
-        }}
+        onClick={() =>
+          updateMapSettings("hideDataLayer", !mapSettings.hideDataLayer)
+        }
       >
         <FontAwesomeIcon icon={faEyeSlash} size="2xs" />
       </Button>
@@ -54,7 +62,7 @@ export default function MapInputs(props) {
   ) : null;
 
   return (
-    <Fade in={props.show}>
+    <Fade in={show}>
       <div className="map-inputs-container">
         {drawingTools}
         {observationTools}
@@ -63,29 +71,29 @@ export default function MapInputs(props) {
             <DatasetPanel
               key="map-inputs-dataset0-panel"
               id="map-inputs-dataset0-panel"
-              mountedDataset={props.dataset0}
-              onUpdate={props.updateDataset0}
-              mapSettings={props.mapSettings}
-              action={props.action}
+              mountedDataset={dataset0}
+              onUpdate={updateDataset0}
+              mapSettings={mapSettings}
+              action={action}
               horizontalLayout={true}
-              showTimeSlider={!props.compareDatasets}
-              showCompare={props.showCompare}
-              compareDatasets={props.compareDatasets}
+              showTimeSlider={!compareDatasets}
+              showCompare={showCompare}
+              compareDatasets={compareDatasets}
               datasetSearch={true}
             />
-            {props.showCompare ? hideDataSwitch : null}
+            {showCompare ? hideDataSwitch : null}
           </div>
-          {props.compareDatasets ? (
+          {compareDatasets ? (
             <div className={"map-inputs"}>
               <DatasetPanel
                 key="map-inputs-dataset1-panel"
                 id="map-inputs-dataset1-panel"
-                mountedDataset={props.dataset1}
-                onUpdate={props.updateDataset1}
-                mapSettings={props.mapSettings}
-                action={props.action}
+                mountedDataset={dataset1}
+                onUpdate={updateDataset1}
+                mapSettings={mapSettings}
+                action={action}
                 horizontalLayout={true}
-                showTimeSlider={!props.compareDatasets}
+                showTimeSlider={!compareDatasets}
                 showSearchBtn={true}
               />
             </div>

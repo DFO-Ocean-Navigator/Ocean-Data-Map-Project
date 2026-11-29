@@ -20,13 +20,20 @@ export function MapProvider({ children }) {
   const [drawActive, setDrawActive] = useState(false);
   const [drawFeatureType, setDrawFeatureType] = useState("Point");
 
+  const updateMapSettings = (key, value) => {
+    setMapSettings((prevMapSettings) => ({
+      ...prevMapSettings,
+      [key]: value,
+    }));
+  };  
+
   const instancesValue = useMemo(
     () => ({ map0, setMap0, map1, setMap1 }),
     [map0, map1],
   );
 
   const settingsValue = useMemo(
-    () => ({ mapSettings, setMapSettings }),
+    () => ({ mapSettings, updateMapSettings }),
     [mapSettings],
   );
 

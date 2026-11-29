@@ -24,7 +24,7 @@ export default function DataLayer({ name, map, dataset, mapSettings, zIndex }) {
     return () => {
       map.removeLayer(layer);
     };
-  }, [map, name]);
+  }, [map]);
 
   useEffect(() => {
     const layer = layerRef.current;

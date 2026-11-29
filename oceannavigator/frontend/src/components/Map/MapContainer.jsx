@@ -1,7 +1,9 @@
 import React, { useState, useEffect, useContext, useMemo } from "react";
 
 import View from "ol/View.js";
-import { transform } from "ol/proj";
+import proj4 from "proj4";
+import { register } from "ol/proj/proj4.js";
+import { get as getProjection, transform } from "ol/proj.js";
 
 import Map from "./Map.jsx";
 import MultiMapMousePosition from "./MultiMapMousePosition.js";
@@ -51,6 +53,36 @@ const MAX_ZOOM = {
   "EPSG:3031": 5,
 };
 
+const MAP_EXTENT = {
+  "EPSG:3857": [-40075016.68, -20048966.1, 40075016.68, 20048966.1],
+  "EPSG:32661": [
+    -10637318.498257402, -10637318.498257402, 14637318.498257402,
+    14637318.498257402,
+  ],
+  "EPSG:3031": [
+    -12367396.21845986, -12367396.21845986, 12367396.21845986,
+    12367396.21845986,
+  ],
+};
+
+proj4.defs(
+  "EPSG:32661",
+  "+proj=stere +lat_0=90 +lat_ts=90 +lon_0=0 +k=0.994 +x_0=2000000 +y_0=2000000 +ellps=WGS84 +datum=WGS84 +units=m +no_defs",
+);
+proj4.defs(
+  "EPSG:3031",
+  "+proj=stere +lat_0=-90 +lat_ts=-71 +lon_0=0 +k=1 +x_0=0 +y_0=0 +ellps=WGS84 +datum=WGS84 +units=m +no_defs",
+);
+register(proj4);
+
+var proj32661 = getProjection("EPSG:32661");
+proj32661.setWorldExtent([-180.0, 0.0, 180.0, 90.0]);
+proj32661.setExtent(MAP_EXTENT["EPSG:32661"]);
+
+var proj3031 = getProjection("EPSG:3031");
+proj3031.setWorldExtent([-180.0, -90.0, 180.0, 0.0]);
+proj3031.setExtent(MAP_EXTENT["EPSG:3031"]);
+
 export default function MapContainer({
   dataset0,
   dataset1,
@@ -61,19 +93,18 @@ export default function MapContainer({
   const { map0, map1 } = useContext(MapInstancesContext);
   const { mapSettings } = useContext(MapSettingsContext);
 
-  const [view, setView] = useState(
-    new View({
-      center: transform(
-        DEF_CENTER[mapSettings.projection],
-        "EPSG:4326",
-        mapSettings.projection,
-      ),
-      projection: mapSettings.projection,
-      zoom: DEF_ZOOM[mapSettings.projection],
-      minZoom: MIN_ZOOM[mapSettings.projection],
-      maxZoom: MAX_ZOOM[mapSettings.projection],
-    }),
-  );
+  const view = new View({
+    center: transform(
+      DEF_CENTER[mapSettings.projection],
+      "EPSG:4326",
+      mapSettings.projection,
+    ),
+    projection: mapSettings.projection,
+    zoom: DEF_ZOOM[mapSettings.projection],
+    minZoom: MIN_ZOOM[mapSettings.projection],
+    maxZoom: MAX_ZOOM[mapSettings.projection],
+    extent: MAP_EXTENT[mapSettings.projection],
+  });
 
   useEffect(() => {
     if (!map0) return;
@@ -95,6 +126,7 @@ export default function MapContainer({
       mapSettings.projection,
       MIN_ZOOM[mapSettings.projection],
       MAX_ZOOM[mapSettings.projection],
+      MAP_EXTENT[mapSettings.projection],
     );
   }, [mapSettings.projection]);
 
@@ -154,10 +186,7 @@ export default function MapContainer({
           projection={mapSettings.projection}
         />
         <SelectFeatures map={map0} projection={mapSettings.projection} />
-        <DrawFeatures
-          map={map0}
-          source={featureLayerSource}
-        />
+        <DrawFeatures map={map0} source={featureLayerSource} />
       </Map>
       {compareDatasets ? (
         <Map
@@ -204,10 +233,7 @@ export default function MapContainer({
             projection={mapSettings.projection}
           />
           <SelectFeatures map={map1} projection={mapSettings.projection} />
-          <DrawFeatures
-            map={map1}
-            source={featureLayerSource}
-          />
+          <DrawFeatures map={map1} source={featureLayerSource} />
         </Map>
       ) : null}
     </div>

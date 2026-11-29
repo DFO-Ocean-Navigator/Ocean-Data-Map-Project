@@ -5,16 +5,22 @@ import { Style, Stroke } from "ol/style";
 import MVT from "ol/format/MVT.js";
 import { createXYZ } from "ol/tilegrid";
 
+export function createBathyLayerSource(projection, minZoom, maxZoom, extent) {
+  let tileGridOptions = {
+    tileSize: 256,
+    minZoom: minZoom,
+    maxZoom: maxZoom,
+  };
 
+  if (projection !== "EPSG:3857") {
+    tileGridOptions["extent"] = extent;
+  }
 
-export function createBathyLayerSource(projection, minZoom, maxZoom) {
+  const tileGrid = createXYZ(tileGridOptions);
+
   return new VectorTile({
     format: new MVT(),
-    tileGrid: createXYZ({
-      tileSize: 256,
-      minZoom: minZoom,
-      maxZoom: maxZoom,
-    }),
+    tileGrid: tileGrid,
     tileSize: 256,
     url: `/api/v2.0/tiles/bath/{z}/{x}/{y}?projection=${projection}`,
     projection: projection,

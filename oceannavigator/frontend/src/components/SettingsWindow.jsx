@@ -1,10 +1,11 @@
-import React, { useState } from "react";
+import React, { useContext, useState } from "react";
 import Button from "react-bootstrap/Button";
 import Card from "react-bootstrap/Card";
 import Form from "react-bootstrap/Form";
 import InputGroup from "react-bootstrap/InputGroup";
 
 import Icon from "./lib/Icon.jsx";
+import { MapSettingsContext } from "../contexts/MapContext.jsx";
 
 import { useTranslation } from "react-i18next";
 
@@ -34,23 +35,25 @@ const BASEMAPS = [
   },
 ];
 
-export default function SettingsWindow(props) {
-  const [interpType, setInterpType] = useState(props.mapSettings.interpType);
+export default function SettingsWindow({}) {
+  const { mapSettings, updateMapSettings } = useContext(MapSettingsContext);
+
+  const [interpType, setInterpType] = useState(mapSettings.interpType);
   const [interpNeighbours, setInterpNeighbours] = useState(
-    props.mapSettings.interpNeighbours,
+    mapSettings.interpNeighbours,
   );
   const [interpRadius, setInterpRadius] = useState(
-    props.mapSettings.interpRadius,
+    mapSettings.interpRadius,
   );
-  const [showBathy, setShowBathy] = useState(props.mapSettings.bathymetry);
+  const [showBathy, setShowBathy] = useState(mapSettings.bathymetry);
   const [bathyOpacity, setBathyOpacity] = useState(
-    props.mapSettings.mapBathymetryOpacity,
+    mapSettings.mapBathymetryOpacity,
   );
   const [bathyContour, setBathyContour] = useState(
-    props.mapSettings.bathyContour,
+    mapSettings.bathyContour,
   );
 
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
 
   const basemapOptions = BASEMAPS.map((basemap) => {
     return (
@@ -69,9 +72,9 @@ export default function SettingsWindow(props) {
     newRadius = newRadius > 100 ? 100 : newRadius;
     newRadius = newRadius < 5 ? 5 : newRadius;
 
-    props.updateMapSettings("interpType", interpType);
-    props.updateMapSettings("interpNeighbours", newNeighbours);
-    props.updateMapSettings("interpRadius", newRadius);
+    updateMapSettings("interpType", interpType);
+    updateMapSettings("interpNeighbours", newNeighbours);
+    updateMapSettings("interpRadius", newRadius);
 
     setInterpNeighbours(newNeighbours);
     setInterpRadius(newRadius);
@@ -82,9 +85,9 @@ export default function SettingsWindow(props) {
     newOpacity = newOpacity > 1 ? 1 : newOpacity;
     newOpacity = newOpacity < 0 ? 0 : newOpacity;
 
-    props.updateMapSettings("bathymetry", showBathy);
-    props.updateMapSettings("mapBathymetryOpacity", newOpacity);
-    props.updateMapSettings("bathyContour", bathyContour);
+    updateMapSettings("bathymetry", showBathy);
+    updateMapSettings("mapBathymetryOpacity", newOpacity);
+    updateMapSettings("bathyContour", bathyContour);
 
     setBathyOpacity(newOpacity);
   };
@@ -97,9 +100,9 @@ export default function SettingsWindow(props) {
           <InputGroup>
             <Form.Label>{t("Projection")}</Form.Label>
             <Form.Select
-              value={props.mapSettings.projection}
+              value={mapSettings.projection}
               onChange={(e) => {
-                props.updateMapSettings("projection", e.target.value);
+                updateMapSettings("projection", e.target.value);
               }}
             >
               <option value="EPSG:3857">{"Global"}</option>
@@ -110,9 +113,9 @@ export default function SettingsWindow(props) {
           <InputGroup>
             <Form.Label>{t("Basemap")}</Form.Label>
             <Form.Select
-              value={props.mapSettings.basemap}
+              value={mapSettings.basemap}
               onChange={(e) => {
-                props.updateMapSettings("basemap", e.target.value);
+                updateMapSettings("basemap", e.target.value);
               }}
             >
               {basemapOptions}

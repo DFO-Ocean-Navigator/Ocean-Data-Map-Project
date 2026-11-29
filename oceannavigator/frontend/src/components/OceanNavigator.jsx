@@ -263,13 +263,6 @@ export default function OceanNavigator({}) {
     setDataset1(tempDataset);
   };
 
-  const updateMapSettings = (key, value) => {
-    setMapSettings((prevMapSettings) => ({
-      ...prevMapSettings,
-      [key]: value,
-    }));
-  };
-
   const generatePermLink = (permalinkSettings) => {
     let query = {};
     // We have a request from Point/Line/AreaWindow component.
@@ -373,12 +366,7 @@ export default function OceanNavigator({}) {
       modalSize = "sm";
       break;
     case "settings":
-      modalBodyContent = (
-        <SettingsWindow
-          mapSettings={mapSettings}
-          updateMapSettings={updateMapSettings}
-        />
-      );
+      modalBodyContent = <SettingsWindow />;
       modalTitle = t("Settings");
       break;
     case "info-help":
@@ -437,8 +425,6 @@ export default function OceanNavigator({}) {
       <MapInputs
         dataset0={dataset0}
         dataset1={dataset1}
-        mapSettings={mapSettings}
-        updateMapSettings={updateMapSettings}
         updateDataset0={updateDataset0}
         updateDataset1={updateDataset1}
         uiSettings={uiSettings}
