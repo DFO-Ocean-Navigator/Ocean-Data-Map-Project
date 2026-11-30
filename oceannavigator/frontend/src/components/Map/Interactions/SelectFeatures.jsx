@@ -40,6 +40,28 @@ export function SelectFeatures({ map, projection }) {
     const select = selectRef.current;
     select.set("id", "select-features");
 
+    select.on("select", (e) => {
+      let selected = e.selected;
+      let features = select.getFeatures().getArray();
+
+      if (
+        e.selected.length === 0 ||
+        e.selected[0]?.get("geometryType") === "Point"
+      ) {
+        selected = Array.from(new Set([...e.selected, ...features])).filter(
+          (feature) =>
+            feature.get("geometryType") === "Point" &&
+            feature.getId() !== e.deselected[0]?.getId(),
+        );
+      }
+
+      select?.getFeatures().clear();
+
+      for (let feature of selected) {
+        select.getFeatures().push(feature);
+      }
+    });
+
     const hasSelect = map.getInteractions().getArray().includes(select);
     if (!hasSelect) map.addInteraction(select);
 
