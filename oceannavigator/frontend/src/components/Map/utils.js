@@ -123,12 +123,37 @@ export const getBasemap = (
   }
 };
 
+const distanceLineStyle = new Style({
+  stroke: new Stroke({ color: "#ffffff", width: 3 }),
+});
+
+export const distanceStyle = (feature) => {
+  const label = feature.get("distanceLabel");
+  if (!label) return distanceLineStyle;
+
+  const coordinates = feature.getGeometry().getCoordinates();
+  return [
+    distanceLineStyle,
+    new Style({
+      geometry: new olgeom.Point(coordinates[coordinates.length - 1]),
+      text: new Text({
+        text: label,
+        fill: new Fill({ color: "#333" }),
+        backgroundFill: new Fill({ color: "#ffdc73" }),
+        padding: [5, 8, 5, 8],
+        offsetY: -15,
+      }),
+    }),
+  ];
+};
+
 export const createMap = (
   mapSettings,
   mapView,
   layerData,
   layerFeatureVector,
   obsDrawSource,
+  distanceSource,
   maxZoom,
   mapRef,
 ) => {
@@ -192,6 +217,12 @@ export const createMap = (
 
   const newLayerObsDraw = new VectorLayer({ source: obsDrawSource });
 
+  const newLayerDistance = new VectorLayer({
+  source: distanceSource,
+  style: distanceStyle,
+});
+newLayerDistance.set("distanceLayer", true);
+
   const anchor = [0.5, 0.5];
   const newLayerQuiver = new VectorTileLayer({
     source: null, // set source during update function below
@@ -227,6 +258,7 @@ export const createMap = (
       layerFeatureVector,
       newLayerObsDraw,
       newLayerQuiver,
+      newLayerDistance,
     ],
     controls: defaultControls({
       rotate: false,
@@ -268,6 +300,7 @@ export const createMap = (
   layerFeatureVector.setZIndex(5);
   newLayerObsDraw.setZIndex(6);
   newLayerQuiver.setZIndex(100);
+  newLayerDistance.setZIndex(7);
 
   return mapObject;
 };

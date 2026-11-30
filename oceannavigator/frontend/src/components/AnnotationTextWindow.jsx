@@ -21,6 +21,11 @@ export default function AnnotationTextWindow(props) {
     props.mapRef.current.clearAnnotationLabels();
   };
 
+  const onDistance = () => {
+    props.mapRef.current.startDistanceDraw();
+    props.updateUI({ modalType: "", showModal: false });
+  };
+
   return (
     <div className="annotation-text-window">
       <Form.Label>Annotation Text</Form.Label>
@@ -42,6 +47,9 @@ export default function AnnotationTextWindow(props) {
         </Button>
         <Button onClick={onUndo} variant="secondary" className="me-2">
           {t("Undo")}
+        </Button>
+        <Button onClick={onDistance} variant="secondary" className="me-2">
+          {t("Distance")}
         </Button>
         <Button onClick={onClear} variant="outline-danger">
           {t("Clear")}
