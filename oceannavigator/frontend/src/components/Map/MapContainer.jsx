@@ -173,7 +173,6 @@ export default function MapContainer({
           mapSettings={mapSettings}
         />
         <FeatureLayer
-          name="featureLayer0"
           source={featureLayerSource}
           map={map0}
           projection={mapSettings.projection}
@@ -232,7 +231,6 @@ export default function MapContainer({
             mapSettings={mapSettings}
           />
           <FeatureLayer
-            name="featureLayer"
             source={featureLayerSource}
             map={map1}
             projection={mapSettings.projection}

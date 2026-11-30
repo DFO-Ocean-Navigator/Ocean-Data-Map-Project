@@ -2,12 +2,13 @@ import React, { useContext } from "react";
 import { Button, ToggleButton } from "react-bootstrap";
 import { faRotateLeft } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-
 import { useTranslation } from "react-i18next";
 
-import { MapToolsContext } from "../contexts/MapContext";
+import { removeLastFeature, removeFeature } from "./Map/featuresUtils";
+import { MapInstancesContext, MapToolsContext } from "../contexts/MapContext";
 
 export default function DrawingTools(props) {
+  const { map0 } = useContext(MapInstancesContext);
   const { setDrawActive, drawFeatureType, setDrawFeatureType } =
     useContext(MapToolsContext);
   const { t } = useTranslation();
@@ -24,11 +25,11 @@ export default function DrawingTools(props) {
   };
 
   const handleClear = () => {
-    props.action("clearFeatures");
+    removeFeature(map0)
   };
 
   const handleUndo = () => {
-    props.action("undoMapFeature");
+    removeLastFeature(map0)
   };
 
   const handleClose = () => {

@@ -14,7 +14,7 @@ export function createFeatureLayerSource() {
   });
 }
 
-export function FeatureLayer({ name, source, map, projection }) {
+export function FeatureLayer({ source, map, projection }) {
   const layerRef = useRef();
 
   useEffect(() => {
@@ -25,10 +25,7 @@ export function FeatureLayer({ name, source, map, projection }) {
     }
 
     const layer = layerRef.current;
-
-    if (name) {
-      layer.set("name", name);
-    }
+    layer.set("name", "feature-layer");
 
     map.addLayer(layer);
 
@@ -51,23 +48,22 @@ export function FeatureLayer({ name, source, map, projection }) {
     if (!layer) return;
 
     const layerStyle = (feature, res) => {
-      if (feature.get("class") == "observation") {
-        return featureStyle.observationStyle(feature);
-      } else {
-        switch (feature.get("type")) {
-          case "Polygon":
-            return featureStyle.polygonStyle(feature, projection);
-          case "LineString":
-            return featureStyle.lineStyle(feature, projection);
-          case "Point":
-            return featureStyle.pointStyle();
-          case "GKHdrifter": {
-            return featureStyle.drifterStyle(feature);
+      switch (feature.get("class")) {
+        case "observation":
+          return featureStyle.observationStyle(feature);
+        case "user-added":
+        case "predefined":
+          switch (feature.get("geometryType")) {
+            case "Polygon":
+              return featureStyle.polygonStyle(feature, projection);
+            case "LineString":
+              return featureStyle.lineStyle(feature, projection);
+            case "Point":
+              return featureStyle.pointStyle();
           }
-          case "class4": {
-            return featureStyle.class4Style(feature);
-          }
-        }
+          break;
+        case "class4":
+          return featureStyle.class4Style(feature);
       }
     };
     layer.setStyle(layerStyle);

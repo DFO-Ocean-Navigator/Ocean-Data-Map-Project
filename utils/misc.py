@@ -100,7 +100,8 @@ def points(file_id: str, projection: str, extent: str) -> dict:
                         },
                         "properties": {
                             "name": name,
-                            "type": "Point",
+                            "class": "predefined",
+                            "geometryType": "Point",
                             "resolution": 0,
                         },
                     }
@@ -144,7 +145,8 @@ def lines(file_id, projection, extent) -> dict:
                         },
                         "properties": {
                             "name": name,
-                            "type": "LineString",
+                            "class": "predefined",
+                            "geomType": "LineString",
                             "resolution": 0,
                         },
                     }
@@ -273,11 +275,11 @@ def areas(area_id, projection, resolution, extent):
                     },
                     "properties": {
                         "name": pname,
-                        "type": "Polygon",
+                        "class": "predefined",
+                        "geomType": "Polygon",
                         "resolution": resolution,
                         "key": "%s/%s" % (area_id, pname),
                         "centroid": proj(mp.centroid.y, mp.centroid.x, inverse=True),
-                        "class": "predefined"
                     },
                 }
             )

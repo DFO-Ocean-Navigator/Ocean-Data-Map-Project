@@ -38,66 +38,85 @@ const ActivePlotsContainer = ({
   };
 
   const createPlotComponent = (plot) => {
-    switch (plot.type) {
-      case "Point":
-        return (
-          <PointWindow
-            dataset={dataset0}
-            plotData={plot}
-            mapSettings={mapSettings}
-            updateDataset={updateDataset0}
-            init={subquery}
-            action={action}
-            names={names}
-          />
-        );
-      case "LineString":
-        return (
-          <LineWindow
-            dataset0={dataset0}
-            dataset1={dataset1}
-            plotData={plot}
-            mapSettings={mapSettings}
-            names={names}
-            onUpdate={updateDataset0}
-            updateDataset0={updateDataset0}
-            updateDataset1={updateDataset1}
-            init={subquery}
-            action={action}
-            compareDatasets={compareDatasets}
-            setCompareDatasets={setCompareDatasets}
-            swapViews={swapViews}
-          />
-        );
-      case "Polygon":
-        return (
-          <AreaWindow
-            dataset0={dataset0}
-            dataset1={dataset1}
-            plotData={plot}
-            mapSettings={mapSettings}
-            names={names}
-            updateDataset0={updateDataset0}
-            updateDataset1={updateDataset1}
-            init={subquery}
-            action={action}
-            compareDatasets={compareDatasets}
-            setCompareDatasets={setCompareDatasets}
-            swapViews={swapViews}
-          />
-        );
-      case "Track":
-        return (
-          <TrackWindow
-            dataset={dataset0}
-            plotData={plot}
-            observationQuery={observationQuery}
-            names={names}
-            onUpdate={updateDataset0}
-            init={subquery}
-            action={action}
-          />
-        );
+    switch (plot.featureClass) {
+      case "user-added":
+      case "predefined":
+        switch (plot.geometryType) {
+          case "Point":
+            return (
+              <PointWindow
+                dataset={dataset0}
+                plotData={plot}
+                mapSettings={mapSettings}
+                updateDataset={updateDataset0}
+                init={subquery}
+                action={action}
+                names={names}
+              />
+            );
+          case "LineString":
+            return (
+              <LineWindow
+                dataset0={dataset0}
+                dataset1={dataset1}
+                plotData={plot}
+                mapSettings={mapSettings}
+                names={names}
+                onUpdate={updateDataset0}
+                updateDataset0={updateDataset0}
+                updateDataset1={updateDataset1}
+                init={subquery}
+                action={action}
+                compareDatasets={compareDatasets}
+                setCompareDatasets={setCompareDatasets}
+                swapViews={swapViews}
+              />
+            );
+          case "Polygon":
+            return (
+              <AreaWindow
+                dataset0={dataset0}
+                dataset1={dataset1}
+                plotData={plot}
+                mapSettings={mapSettings}
+                names={names}
+                updateDataset0={updateDataset0}
+                updateDataset1={updateDataset1}
+                init={subquery}
+                action={action}
+                compareDatasets={compareDatasets}
+                setCompareDatasets={setCompareDatasets}
+                swapViews={swapViews}
+              />
+            );
+        }
+      case "observation":
+        switch (plot.geometryType) {
+          case "Point":
+            return (
+              <PointWindow
+                dataset={dataset0}
+                plotData={plot}
+                mapSettings={mapSettings}
+                updateDataset={updateDataset0}
+                init={subquery}
+                action={action}
+                names={names}
+              />
+            );
+          case "Track":
+            return (
+              <TrackWindow
+                dataset={dataset0}
+                plotData={plot}
+                observationQuery={observationQuery}
+                names={names}
+                onUpdate={updateDataset0}
+                init={subquery}
+                action={action}
+              />
+            );
+        }
       case "class4":
         return (
           <Class4Window

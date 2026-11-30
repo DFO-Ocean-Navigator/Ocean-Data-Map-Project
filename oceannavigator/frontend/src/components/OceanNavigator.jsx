@@ -1,12 +1,14 @@
-import React, { useState, useRef, useEffect } from "react";
+import React, { useContext, useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import Button from "react-bootstrap/Button";
 import Modal from "react-bootstrap/Modal";
 import ReactGA from "react-ga";
 import { isMobile } from "react-device-detect";
+import { useTranslation } from "react-i18next";
 
 import { DATASET_DEFAULTS, MAP_DEFAULTS } from "./Defaults.js";
 import MapContainer from "./Map/MapContainer.jsx";
+import { getPlotData } from "./Map/featuresUtils.js";
 import MapInputs from "./MapInputs.jsx";
 import MapTools from "./MapTools.jsx";
 import ScaleViewer from "./ScaleViewer.jsx";
@@ -26,8 +28,7 @@ import LinkButton from "./LinkButton.jsx";
 import BugReportButton from "./BugReportButton.jsx";
 import ReportWindow from "./Reportwindow.jsx";
 import HideOverlaysToggle from "./HideOverlaysButton.jsx";
-
-import { useTranslation } from "react-i18next";
+import { MapInstancesContext, MapSettingsContext } from "../contexts/MapContext.jsx";
 
 export default function OceanNavigator({}) {
   const mapRef = useRef();
@@ -35,13 +36,6 @@ export default function OceanNavigator({}) {
   const [dataset1, setDataset1] = useState(DATASET_DEFAULTS);
   const [selectedFeatureIds, setSelectedFeatureIds] = useState([]);
   const [compareDatasets, setCompareDatasets] = useState(false);
-  const [mapSettings, setMapSettings] = useState({
-    projection: "EPSG:3857",
-    basemap: "topo",
-    extent: [],
-    hideDataLayer: false,
-    ...MAP_DEFAULTS,
-  });
   const [uiSettings, setUiSettings] = useState({
     showModal: false,
     modalType: "",
@@ -60,6 +54,9 @@ export default function OceanNavigator({}) {
   const [showOverlays, setShowOverlays] = useState(true);
 
   const { t } = useTranslation();
+  
+  const {map0} = useContext(MapInstancesContext)
+  const {mapSettings, setMapSettings} = useContext(MapSettingsContext)
 
   const queryClient = useQueryClient();
 
@@ -121,12 +118,6 @@ export default function OceanNavigator({}) {
 
   const action = (name, arg, arg2) => {
     switch (name) {
-      case "undoMapFeature":
-        mapRef.current.undoFeature();
-        break;
-      case "clearFeatures":
-        mapRef.current.removeFeatures("all");
-        break;
       case "resetMap":
         mapRef.current.resetMap();
         mapRef.current.selectFeatures([]);
@@ -138,7 +129,7 @@ export default function OceanNavigator({}) {
         queryClient.removeQueries({ queryKey: ["plotImage"] });
         break;
       case "plot":
-        let newPlotData = mapRef.current.getPlotData();
+        let newPlotData = getPlotData(map0, mapSettings.projection);
         if (!newPlotData) break;
         setNames(newPlotData.name);
         setPlotData((prevPlotData) => {

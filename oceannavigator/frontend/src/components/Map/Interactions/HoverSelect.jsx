@@ -30,7 +30,7 @@ export function HoverSelect({ map, source, projection }) {
 
           const fillColor = isSelected ? "#0099ff" : "#ff0000";
 
-          if (feature.get("type") === "Point") {
+          if (feature.get("geometryType") === "Point") {
             return new Style({
               stroke: new Stroke({ color: "#ffffff88", width: 16 }),
               image: new Circle({

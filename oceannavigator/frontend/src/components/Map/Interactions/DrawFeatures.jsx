@@ -20,7 +20,7 @@ export function DrawFeatures({ map, source }) {
 
     drawRef.current.on("drawend", function (e) {
       e.feature.setId("id" + Math.random().toString(16).slice(2));
-      e.feature.setProperties({ type: drawFeatureType });
+      e.feature.setProperties({ class:"user-added", geometryType: drawFeatureType });
     });
 
     const hasDraw = map.getInteractions().getArray().includes(drawRef.current);

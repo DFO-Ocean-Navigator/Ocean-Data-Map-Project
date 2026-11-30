@@ -29,7 +29,7 @@ export function SelectFeatures({ map, projection }) {
             "#ffffff",
             projection,
           );
-          if (textStyle && feat.get("type") !== "class4")
+          if (textStyle && feat.get("class") !== "class4")
             styles.push(textStyle);
 
           return styles;
