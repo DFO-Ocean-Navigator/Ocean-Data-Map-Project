@@ -19,13 +19,15 @@ export function MapProvider({ children }) {
 
   const [drawActive, setDrawActive] = useState(false);
   const [drawFeatureType, setDrawFeatureType] = useState("Point");
+  const [obsDrawActive, setObsDrawActive] = useState(false);
+  const [obsDrawType, setObsDrawType] = useState("Point");
 
   const updateMapSettings = (key, value) => {
     setMapSettings((prevMapSettings) => ({
       ...prevMapSettings,
       [key]: value,
     }));
-  };  
+  };
 
   const instancesValue = useMemo(
     () => ({ map0, setMap0, map1, setMap1 }),
@@ -43,8 +45,12 @@ export function MapProvider({ children }) {
       setDrawActive,
       drawFeatureType,
       setDrawFeatureType,
+      obsDrawActive,
+      setObsDrawActive,
+      obsDrawType,
+      setObsDrawType,
     }),
-    [drawActive, drawFeatureType],
+    [drawActive, drawFeatureType, obsDrawActive, obsDrawType],
   );
 
   return (

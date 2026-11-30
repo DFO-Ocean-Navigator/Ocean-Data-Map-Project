@@ -23,6 +23,7 @@ import {
 } from "./Layers/ObsDrawLayer.jsx";
 import QuiverLayer from "./Layers/QuiverLayer.jsx";
 import { DrawFeatures } from "./Interactions/DrawFeatures.jsx";
+import { DrawObs } from "./Interactions/DrawObs.jsx";
 import { SelectFeatures } from "./Interactions/SelectFeatures.jsx";
 import {
   MapInstancesContext,
@@ -188,6 +189,7 @@ export default function MapContainer({
         />
         <SelectFeatures map={map0} projection={mapSettings.projection} />
         <DrawFeatures map={map0} source={featureLayerSource} />
+        <DrawObs map={map0} source={obsDrawLayerSource} projection={mapSettings.projection} />
       </Map>
       {compareDatasets ? (
         <Map

@@ -1,10 +1,13 @@
-import React from "react";
+import React, { useContext } from "react";
 import { Button } from "react-bootstrap";
 
 import { useTranslation } from "react-i18next";
 
+import { MapToolsContext } from "../contexts/MapContext";
+
 export default function ObservationTools(props) {
-  const { t, i18n } = useTranslation();
+  const { setObsDrawActive, setObsDrawType } = useContext(MapToolsContext);
+  const { t } = useTranslation();
 
   const observationSelect = (selection) => {
     let type = selection["type"];
@@ -30,10 +33,12 @@ export default function ObservationTools(props) {
   };
 
   const handlePoint = () => {
-    props.action("drawObsPoint");
+    setObsDrawType("Point");
+    setObsDrawActive(true);
   };
 
   const handleArea = () => {
+    setObsDrawType("Polygon");
     props.action("drawObsArea");
   };
 
