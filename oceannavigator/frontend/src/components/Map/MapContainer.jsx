@@ -24,6 +24,7 @@ import {
 import QuiverLayer from "./Layers/QuiverLayer.jsx";
 import { DrawFeatures } from "./Interactions/DrawFeatures.jsx";
 import { DrawObs } from "./Interactions/DrawObs.jsx";
+import { HoverSelect } from "./Interactions/HoverSelect.jsx";
 import { SelectFeatures } from "./Interactions/SelectFeatures.jsx";
 import {
   MapInstancesContext,
@@ -91,7 +92,7 @@ export default function MapContainer({
   updateUI,
   compareDatasets,
 }) {
-  const { map0, map1 } = useContext(MapInstancesContext);
+  const { map0, setMap0, map1, setMap1 } = useContext(MapInstancesContext);
   const { mapSettings } = useContext(MapSettingsContext);
 
   const view = new View({
@@ -145,7 +146,8 @@ export default function MapContainer({
     <div className="map-container">
       <Map
         className="map"
-        mapId={0}
+        map={map0}
+        setMap={setMap0}
         view={view}
         controls={map0Controls}
         dataset={dataset0}
@@ -155,14 +157,14 @@ export default function MapContainer({
           name="basemap0"
           map={map0}
           source={basemapLayerSource}
-          zIndex={0}
+          zIndex={mapSettings.basemap === "chs" ? 1 : 0}
         />
         <DataLayer
           name="dataLayer0"
           map={map0}
           dataset={dataset0}
           mapSettings={mapSettings}
-          zIndex={1}
+          zIndex={mapSettings.basemap === "chs" ? 0 : 1}
         />
         <BathymetryLayer
           name="bathymetryLayer0"
@@ -188,13 +190,23 @@ export default function MapContainer({
           projection={mapSettings.projection}
         />
         <SelectFeatures map={map0} projection={mapSettings.projection} />
+        <HoverSelect
+          map={map0}
+          source={featureLayerSource}
+          projection={mapSettings.projection}
+        />
         <DrawFeatures map={map0} source={featureLayerSource} />
-        <DrawObs map={map0} source={obsDrawLayerSource} projection={mapSettings.projection} />
+        <DrawObs
+          map={map0}
+          source={obsDrawLayerSource}
+          projection={mapSettings.projection}
+        />
       </Map>
       {compareDatasets ? (
         <Map
           className="map"
-          mapId={1}
+          map={map1}
+          setMap={setMap1}
           view={view}
           dataset={dataset1}
           compareDatasets={compareDatasets}
@@ -204,14 +216,14 @@ export default function MapContainer({
             map={map1}
             source={basemapLayerSource}
             hideLayer={mapSettings.hideDataLayer}
-            zIndex={0}
+            zIndex={mapSettings.basemap === "chs" ? 1 : 0}
           />
           <DataLayer
             name="dataLayer1"
             map={map1}
             dataset={dataset1}
             mapSettings={mapSettings}
-            zIndex={1}
+            zIndex={mapSettings.basemap === "chs" ? 0 : 1}
           />
           <BathymetryLayer
             name="bathymetryLayer"
@@ -237,7 +249,17 @@ export default function MapContainer({
             projection={mapSettings.projection}
           />
           <SelectFeatures map={map1} projection={mapSettings.projection} />
+          <HoverSelect
+            map={map1}
+            source={featureLayerSource}
+            projection={mapSettings.projection}
+          />
           <DrawFeatures map={map1} source={featureLayerSource} />
+          <DrawObs
+            map={map1}
+            source={obsDrawLayerSource}
+            projection={mapSettings.projection}
+          />
         </Map>
       ) : null}
     </div>

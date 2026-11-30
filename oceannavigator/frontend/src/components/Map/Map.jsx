@@ -1,9 +1,7 @@
 import {
   forwardRef,
-  useContext,
   useEffect,
   useImperativeHandle,
-  useMemo,
   useRef,
   useState,
 } from "react";
@@ -16,25 +14,27 @@ import { Stroke } from "ol/style";
 import DragBox from "ol/interaction/DragBox.js";
 import { platformModifierKeyOnly } from "ol/events/condition";
 
-import { MapInstancesContext } from "../../contexts/MapContext";
-
 import "ol/ol.css";
 
 import HoverPopup from "./HoverPopup.jsx";
 
 const Map = forwardRef(
   (
-    { mapId, view, dataset, controls = [], compareDatasets = false, children },
+    {
+      map,
+      setMap,
+      view,
+      dataset,
+      controls = [],
+      compareDatasets = false,
+      children,
+    },
     ref,
   ) => {
-    const { map0, setMap0, map1, setMap1 } = useContext(MapInstancesContext);
     const [overlayCoordinates, setOverlayCoordinates] = useState();
     const mapRef = useRef(null);
     const popupElement = useRef(null);
     const hoverTimer = useRef();
-
-    const map = mapId == 0 ? map0 : map1;
-    const setMap = mapId == 0 ? setMap0 : setMap1;
 
     useImperativeHandle(ref, () => map, [map]);
 
@@ -83,7 +83,7 @@ const Map = forwardRef(
       olMap.on("pointermove", (e) => {
         clearTimeout(hoverTimer.current);
 
-        let overlay = olMap.getOverlayById("hoverPopup");
+        let overlay = olMap.getOverlayById("hover-popup");
         if (overlay) olMap.removeOverlay(overlay);
 
         setOverlayCoordinates(null);

@@ -12,7 +12,7 @@ export function SelectFeatures({ map, projection }) {
 
     if (!selectRef.current) {
       selectRef.current = new Select({
-        style: function (feat, res) {
+        style: function (feat, _) {
           const styles = [
             new Style({
               stroke: new Stroke({ color: "#0099ff", width: 4 }),

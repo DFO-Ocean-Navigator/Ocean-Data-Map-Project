@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { LineString } from "ol/geom";
 import { toLonLat } from "ol/proj";
@@ -11,7 +11,6 @@ export default function HoverPopup({
   coordinates,
   dataset,
   popupElement,
-  overlayId,
 }) {
   const [featureTable, setFeatureTable] = useState(null);
 
@@ -19,7 +18,7 @@ export default function HoverPopup({
     if (!map) return;
 
     let overlay = new Overlay({
-      id: "hoverPopup",
+      id: "hover-popup",
       element: popupElement.current,
       autoPan: false,
       offset: [0, -10],
