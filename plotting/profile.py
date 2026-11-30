@@ -62,6 +62,29 @@ class ProfilePlotter(PointPlotter):
             data,
         )
 
+    def igoss_ascii(self):
+        float_to_str = np.vectorize(lambda x: "%0.1f" % x)
+        data = float_to_str(self.data)
+
+        station = np.repeat(self.names, len(self.depths))
+        points = np.array(self.points)
+        latitude = np.repeat(points[:, 0], len(self.depths))
+        longitude = np.repeat(points[:, 1], len(self.depths))
+        time = np.repeat(self.iso_timestamp, data.shape[0])
+        depth = self.depths[:, 0, :]
+
+        return super(ProfilePlotter, self).igoss_ascii(
+            self.dataset_name,
+            self.variable_names,
+            self.variable_units,
+            station,
+            latitude,
+            longitude,
+            depth,
+            time,
+            data,
+        )
+
     def csv(self):
         header = [
             ["Dataset", self.dataset_name],

@@ -61,6 +61,8 @@ class Plotter(metaclass=ABCMeta):
             return self.stats_csv()
         elif self.filetype == "nc":
             return self.netcdf()
+        elif self.filetype == "JJYY":
+            return self.igoss_ascii()
         else:
             return self.plot()
 
@@ -357,6 +359,46 @@ class Plotter(metaclass=ABCMeta):
                     buf.write("\n")
 
             return (buf.getvalue(), self.mime, self.filename)
+
+    def igoss_ascii(
+        self,
+        cruise="",
+        variables=[],
+        variable_units=[],
+        station=[],
+        latitude=[],
+        longitude=[],
+        depth=[],
+        time=[],
+        data=[],
+    ):
+        """Export igoss -JJYY format data in text format. This is
+        7 column array of encoded depth and temperature data for each point
+        in points  
+        Parameters:
+        time : Timestamp of the data
+        depths: Array of model depth level 
+        data : Array of model temperatur corresponding to depth
+        points: List of selected point cordinates
+
+        """
+        jjyy_cols = 7
+
+        points = station[0]
+        igoss_header = utils.format_igoss_header(points, time)
+        igoss_data = utils.format_igoss_data(data, depth)
+        igoss_data = utils.insert_depth_division(depth, igoss_data, data.mask)
+        igoss_data = utils.insert_closing_element(igoss_data)
+        igoss_data = np.append(igoss_header, igoss_data, axis=2)
+        igoss_data = np.reshape(igoss_data, (int(igoss_data.size/jjyy_cols), jjyy_cols))
+        igoss_data = igoss_data[~np.all(igoss_data == '', axis=1)]
+        
+        with contextlib.closing(StringIO()) as buf:
+            for r in igoss_data:
+                buf.write(" ".join(r) + '\n')
+            return (buf.getvalue(), self.mime, self.filename)
+
+        return None
 
     def netcdf(self, dataset):
         if self.query.get("time"):
