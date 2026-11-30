@@ -1,10 +1,13 @@
 import {
   forwardRef,
   useContext,
-  useImperativeHandle,
-  useRef,
   useEffect,
+  useImperativeHandle,
+  useMemo,
+  useRef,
+  useState,
 } from "react";
+import { createPortal } from "react-dom";
 import { Map as OlMap } from "ol";
 import { defaults as defaultControls } from "ol/control/defaults.js";
 import DoubleClickZoom from "ol/interaction/DoubleClickZoom.js";
@@ -17,10 +20,18 @@ import { MapInstancesContext } from "../../contexts/MapContext";
 
 import "ol/ol.css";
 
+import HoverPopup from "./HoverPopup.jsx";
+
 const Map = forwardRef(
-  ({ mapId, view, controls = [], compareDatasets = false, children }, ref) => {
+  (
+    { mapId, view, dataset, controls = [], compareDatasets = false, children },
+    ref,
+  ) => {
     const { map0, setMap0, map1, setMap1 } = useContext(MapInstancesContext);
+    const [overlayCoordinates, setOverlayCoordinates] = useState();
     const mapRef = useRef(null);
+    const popupElement = useRef(null);
+    const hoverTimer = useRef();
 
     const map = mapId == 0 ? map0 : map1;
     const setMap = mapId == 0 ? setMap0 : setMap1;
@@ -69,6 +80,30 @@ const Map = forwardRef(
 
       olMap.setView(view);
 
+      olMap.on("pointermove", (e) => {
+        clearTimeout(hoverTimer.current);
+
+        let overlay = olMap.getOverlayById("hoverPopup");
+        if (overlay) olMap.removeOverlay(overlay);
+
+        setOverlayCoordinates(null);
+
+        if (e.dragging) {
+          return;
+        }
+
+        hoverTimer.current = setTimeout(() => {
+          setOverlayCoordinates(e.coordinate);
+        }, 500);
+      });
+
+      olMap.getTargetElement().addEventListener("pointerleave", () => {
+        clearTimeout(hoverTimer.current);
+        hoverTimer.current = setTimeout(() => {
+          setOverlayCoordinates(null);
+        }, 500);
+      });
+
       setMap(olMap);
 
       return () => {
@@ -83,9 +118,22 @@ const Map = forwardRef(
     }, [map, view]);
 
     return (
-      <div ref={mapRef} className={compareDatasets ? "map compare" : "map"}>
-        {children}
-      </div>
+      <>
+        <div className="title ol-popup" ref={popupElement} />
+        {overlayCoordinates &&
+          createPortal(
+            <HoverPopup
+              map={map}
+              dataset={dataset}
+              coordinates={overlayCoordinates}
+              popupElement={popupElement}
+            />,
+            popupElement.current,
+          )}
+        <div ref={mapRef} className={compareDatasets ? "map compare" : "map"}>
+          {children}
+        </div>
+      </>
     );
   },
 );

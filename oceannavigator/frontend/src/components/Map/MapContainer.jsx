@@ -147,6 +147,7 @@ export default function MapContainer({
         mapId={0}
         view={view}
         controls={map0Controls}
+        dataset={dataset0}
         compareDatasets={compareDatasets}
       >
         <BasemapLayer
@@ -193,6 +194,7 @@ export default function MapContainer({
           className="map"
           mapId={1}
           view={view}
+          dataset={dataset1}
           compareDatasets={compareDatasets}
         >
           <BasemapLayer
