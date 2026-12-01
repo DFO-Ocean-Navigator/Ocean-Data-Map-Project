@@ -123,25 +123,35 @@ export const getBasemap = (
   }
 };
 
-const distanceLineStyle = new Style({
-  stroke: new Stroke({ color: "#ffffff", width: 3 }),
-});
-
 export const distanceStyle = (feature) => {
+  const distanceLineStyle = [
+    new Style({
+      stroke: new Stroke({ color: "#000000", width: 5 }),
+    }),
+    new Style({
+      stroke: new Stroke({ color: "#ffffff", width: 3 }),
+    }),
+  ];
+
   const label = feature.get("distanceLabel");
   if (!label) return distanceLineStyle;
 
   const coordinates = feature.getGeometry().getCoordinates();
   return [
-    distanceLineStyle,
+    ...distanceLineStyle,
     new Style({
       geometry: new olgeom.Point(coordinates[coordinates.length - 1]),
       text: new Text({
         text: label,
+        font: "12px sans-serif",
         fill: new Fill({ color: "#333" }),
-        backgroundFill: new Fill({ color: "#ffdc73" }),
-        padding: [5, 8, 5, 8],
-        offsetY: -15,
+        backgroundFill: new Fill({ color: "#fff" }),
+        backgroundStroke: new Stroke({ color: "#ccc", width: 1 }),
+        padding: [8, 12, 8, 12],
+        textAlign: "center",
+        textBaseline: "bottom",
+        offsetX: +30,
+        offsetY: -30,
       }),
     }),
   ];
@@ -218,10 +228,10 @@ export const createMap = (
   const newLayerObsDraw = new VectorLayer({ source: obsDrawSource });
 
   const newLayerDistance = new VectorLayer({
-  source: distanceSource,
-  style: distanceStyle,
-});
-newLayerDistance.set("distanceLayer", true);
+    source: distanceSource,
+    style: distanceStyle,
+  });
+  newLayerDistance.set("distanceLayer", true);
 
   const anchor = [0.5, 0.5];
   const newLayerQuiver = new VectorTileLayer({

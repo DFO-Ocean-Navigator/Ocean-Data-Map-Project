@@ -144,6 +144,7 @@ const Map = forwardRef((props, ref) => {
   const popupElement1 = useRef(null);
   const hoverTimer = useRef();
   const distanceDrawing = useRef(false);
+  const distanceLines = useRef([]);
 
   useImperativeHandle(ref, () => ({
     getViewInfo: getViewInfo,
@@ -1059,7 +1060,7 @@ const Map = forwardRef((props, ref) => {
     });
   };
 
-  const startDistanceDraw = () => {
+  const startDistanceDraw = (text = "") => {
     stopFeatureDraw();
     // sets up drawing for both maps
     for (const map of props.compareDatasets && map1 ? [map0, map1] : [map0]) {
@@ -1071,7 +1072,9 @@ const Map = forwardRef((props, ref) => {
           props.mapSettings.projection,
         ).distance; // gets distance from getLineDistance
 
-        e.feature.set("distanceLabel", `${(meters / 1000).toFixed(2)} km`);
+        const label = `Distance: ${(meters / 1000).toFixed(2)} km`;
+        e.feature.set("distanceLabel", text ? `${label}\n${text}` : label);
+        distanceLines.current.push(e.feature);
       });
       map.addInteraction(draw);
     }
@@ -1124,6 +1127,11 @@ const Map = forwardRef((props, ref) => {
   };
 
   const undoAnnotationLabel = () => {
+    const lastLine = distanceLines.current.pop();
+    if (lastLine) {
+      distanceSource.removeFeature(lastLine);
+      return;
+    }
     if (annotationOverlays.length > 0) {
       const lastOverlay = annotationOverlays[annotationOverlays.length - 1];
 
@@ -1152,6 +1160,7 @@ const Map = forwardRef((props, ref) => {
     setAnnotationOverlays([]);
     if (distanceDrawing.current) stopFeatureDraw();
     distanceSource.clear();
+    distanceLines.current = [];
   };
 
   const updateProjection = (map, dataset) => {

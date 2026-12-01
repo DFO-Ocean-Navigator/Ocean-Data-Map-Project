@@ -1,15 +1,19 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Button from "react-bootstrap/Button";
 import Form from "react-bootstrap/Form";
 import { useTranslation } from "react-i18next";
 
 export default function AnnotationTextWindow(props) {
   const [inputText, setInputText] = useState("");
+  const [distanceMode, setDistanceMode] = useState(false);
 
   const { t, i18n } = useTranslation();
 
   const onSubmit = () => {
-    props.mapRef.current.addAnnotationLabel(inputText.trim());
+    const text = inputText.trim();
+    distanceMode
+      ? props.mapRef.current.startDistanceDraw(text)
+      : props.mapRef.current.addAnnotationLabel(text);
     props.updateUI({ modalType: "", showModal: false });
   };
 
@@ -21,10 +25,9 @@ export default function AnnotationTextWindow(props) {
     props.mapRef.current.clearAnnotationLabels();
   };
 
-  const onDistance = () => {
-    props.mapRef.current.startDistanceDraw();
-    props.updateUI({ modalType: "", showModal: false });
-  };
+  useEffect(() => {
+    if (!distanceMode) props.mapRef.current.stopFeatureDraw();
+  }, [distanceMode]);
 
   return (
     <div className="annotation-text-window">
@@ -39,7 +42,7 @@ export default function AnnotationTextWindow(props) {
       <div className="controls mt-3">
         <Button
           onClick={onSubmit}
-          disabled={!inputText.trim()}
+          disabled={!distanceMode && !inputText.trim()}
           variant="primary"
           className="me-2"
         >
@@ -48,8 +51,12 @@ export default function AnnotationTextWindow(props) {
         <Button onClick={onUndo} variant="secondary" className="me-2">
           {t("Undo")}
         </Button>
-        <Button onClick={onDistance} variant="secondary" className="me-2">
-          {t("Distance")}
+        <Button
+          onClick={() => setDistanceMode(!distanceMode)}
+          variant={distanceMode ? "primary" : "secondary"}
+          className="me-2"
+        >
+          {distanceMode ? t("Distance") : t("Point")}
         </Button>
         <Button onClick={onClear} variant="outline-danger">
           {t("Clear")}
