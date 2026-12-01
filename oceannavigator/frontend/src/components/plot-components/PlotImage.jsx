@@ -100,12 +100,12 @@ export default function PlotImage({
           onSelect={saveImage}
           drop="up"
         >
-          {["png", "jpeg", "pdf", "svg", "ps", "eps", "tiff", "geotiff"].map(
+          {["png", "jpeg", "pdf", "svg", "ps", "eps", "tiff", "geotiff", "JJYY"].map(
             (fmt) => (
               <Dropdown.Item
                 key={fmt}
                 eventKey={fmt}
-                disabled={fmt === "geotiff" && plotType != "map"}
+                disabled={(fmt === "geotiff" && plotType != "map") || (fmt === "JJYY" && (query?.variable?.length > 0 && query.variable[0] !== "votemper"))}
               >
                 <Icon
                   icon={fmt.includes("tiff") ? "file-image-o" : "file-image-o"}
