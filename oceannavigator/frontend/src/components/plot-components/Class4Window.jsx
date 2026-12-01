@@ -14,8 +14,8 @@ import {
 
 export default function Class4Window({
   dataset,
+  feature,
   class4type,
-  plotData,
   init = {},
   action,
 }) {
@@ -27,10 +27,10 @@ export default function Class4Window({
   const [plotDpi, setPlotDpi] = useState(init?.dpi || 144);
   const [models, setModels] = useState(init.models || []);
 
-  const class4Forecasts = useGetClass4Forecasts(class4type, plotData.id);
-  const class4Models = useGetClass4Models(class4type, plotData.id);
+  const class4Forecasts = useGetClass4Forecasts(class4type, feature.id);
+  const class4Models = useGetClass4Models(class4type, feature.id);
 
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
 
   const handleErrorUpdate = (_, value) => {
     setError(
@@ -54,7 +54,7 @@ export default function Class4Window({
     class4type,
     dataset,
     forecast: forecast,
-    class4id: plotData.id,
+    class4id: feature.id,
     showmap,
     climatology,
     error,
@@ -150,7 +150,7 @@ export default function Class4Window({
             plotType="class4"
             query={plotQuery}
             permlink_subquery={permlink_subquery}
-            featureId={plotData.id}
+            featureId={feature.id}
             action={action}
             size={plotSize}
             dpi={plotDpi}
@@ -164,7 +164,7 @@ export default function Class4Window({
 Class4Window.propTypes = {
   dataset: PropTypes.string.isRequired,
   class4type: PropTypes.string.isRequired,
-  plotData: PropTypes.object.isRequired,
+  feature: PropTypes.object.isRequired,
   init: PropTypes.object,
   action: PropTypes.func,
 };

@@ -1,44 +1,58 @@
-import React from "react";
+import React, { useContext } from "react";
 import Button from "react-bootstrap/Button";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faXmark, faExpand } from "@fortawesome/free-solid-svg-icons";
-import PropTypes from "prop-types";
 
-const MinimizedPlotBar = ({ plotData, action }) => {
-  const handleRestore = (plot) => {
-    let plots = plotData.map((p) =>
-      p.id === plot.id ? { ...p, active: true } : { ...p, active: false },
+import { generatePlotTitle } from "../Map/featureUtils.js";
+import { MapFeaturesContext } from "../../contexts/MapContext";
+
+const MinimizedPlotBar = ({}) => {
+  const { plotFeatures, setPlotFeatures } = useContext(MapFeaturesContext);
+
+  const handleRestore = (plotFeature) => {
+    setPlotFeatures((prevPlotFeatures) =>
+      prevPlotFeatures.map((prevPlotFeature) =>
+        prevPlotFeature.id === plotFeature.id
+          ? { ...prevPlotFeature, active: true }
+          : { ...prevPlotFeature, active: false },
+      ),
     );
-    action("updatePlots", plots);
   };
 
-  const handleClose = (plot) => {
-    action("closePlot", plot);
+  const handleClose = (plotFeature) => {
+    setPlotFeatures((prevPlotFeatures) =>
+      prevPlotFeatures.filter((p) => p.id !== plotFeature.id),
+    );
   };
 
-  let plotTabs = plotData.map((plot) => {
-    let active = plot.active ? "active" : "minimized";
+  let plotTabs = plotFeatures.map((plotFeature) => {
+    let active = plotFeature.active ? "active" : "minimized";
+    let title = generatePlotTitle(plotFeature);
     return (
-      <div key={plot.id} className={`plot-tab ${active}`}>
+      <div key={plotFeature.id} className={`plot-tab ${active}`}>
         <div className="plot-tab-content">
           <span
             className={`plot-title ${active}`}
-            onClick={() => handleRestore(plot)}
+            onClick={() => handleRestore(plotFeature)}
             style={{ cursor: "pointer" }}
             title="Click to restore"
           >
-            {plot.title}
+            {title}
           </span>
           <div className={`plot-actions ${active}`}>
             <Button
               size="sm"
-              onClick={() => handleRestore(plot)}
+              onClick={() => handleRestore(plotFeature)}
               title="Restore"
-              disabled={plot.active}
+              disabled={plotFeature.active}
             >
               <FontAwesomeIcon icon={faExpand} />
             </Button>
-            <Button size="sm" onClick={() => handleClose(plot)} title="Close">
+            <Button
+              size="sm"
+              onClick={() => handleClose(plotFeature)}
+              title="Close"
+            >
               <FontAwesomeIcon icon={faXmark} />
             </Button>
           </div>
@@ -47,13 +61,9 @@ const MinimizedPlotBar = ({ plotData, action }) => {
     );
   });
 
-  return plotData.length > 0 ? (
+  return plotFeatures.length > 0 ? (
     <div className="minimized-plot-bar">{plotTabs}</div>
   ) : null;
-};
-
-MinimizedPlotBar.propTypes = {
-  plotData: PropTypes.array.isRequired,
 };
 
 export default MinimizedPlotBar;

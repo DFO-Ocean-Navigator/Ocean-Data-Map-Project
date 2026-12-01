@@ -16,21 +16,28 @@ import {
 
 import { useTranslation } from "react-i18next";
 
-export default function TrackWindow(props) {
+export default function TrackWindow({
+  dataset,
+  feature,
+  observationQuery,
+  names,
+  init,
+  action,
+}) {
   const [showmap, setShowMap] = useState(true);
-  const [plotDataset, setPlotDataset] = useState(props.dataset);
+  const [plotDataset, setPlotDataset] = useState(dataset);
   const [latlon, setLatlon] = useState(false);
   const [trackvariable, setTrackVariable] = useState([0]);
-  const [quantum, setQuantum] = useState(props.observationQuery.quantum);
-  const [starttime, setStarttime] = useState(props.observationQuery.startDate);
-  const [endtime, setEndtime] = useState(props.observationQuery.endDate);
+  const [quantum, setQuantum] = useState(observationQuery.quantum);
+  const [starttime, setStarttime] = useState(observationQuery.startDate);
+  const [endtime, setEndtime] = useState(observationQuery.endDate);
   const [plotSize, setPlotSize] = useState("10x7");
   const [plotDpi, setPlotDpi] = useState(144);
 
-  const trackTimeRange = useGetTrackTimeRange(props.plotData.id);
-  const observationVariables = useGetObservationVariablesPlatform(
-    props.plotData.id,
-  );
+  const { t } = useTranslation();
+
+  const trackTimeRange = useGetTrackTimeRange(feature.id);
+  const observationVariables = useGetObservationVariablesPlatform(feature.id);
 
   const handleDatasetUpdate = (key, value) => {
     setPlotDataset((prev) => ({ ...prev, ...value }));
@@ -51,8 +58,8 @@ export default function TrackWindow(props) {
 
   var plotQuery = {
     dataset: plotDataset.id,
-    name: props.name,
-    track: [props.plotData.id],
+    name: names,
+    track: [feature.id],
     starttime: starttime.toLocaleDateString("en-CA"),
     endtime: endtime.toLocaleDateString("en-CA"),
     showmap: showmap,
@@ -179,8 +186,8 @@ export default function TrackWindow(props) {
             plotType="track"
             query={plotQuery} // For image saving link.
             permlink_subquery={permlink_subquery}
-            featureId={props.plotData.id}
-            action={props.action}
+            featureId={feature.id}
+            action={action}
             size={plotSize}
             dpi={plotDpi}
           />
@@ -207,10 +214,10 @@ export default function TrackWindow(props) {
 
 //***********************************************************************
 TrackWindow.propTypes = {
-  track: PropTypes.array,
   dataset: PropTypes.object,
-  onUpdate: PropTypes.func,
+  feature: PropTypes.object,
+  observationQuery: PropTypes.object,
+  names: PropTypes.string,
   init: PropTypes.object,
   action: PropTypes.func,
-  observationQuery: PropTypes.object,
 };

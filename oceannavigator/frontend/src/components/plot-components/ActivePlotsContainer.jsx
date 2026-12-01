@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useContext } from "react";
 import Button from "react-bootstrap/Button";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faXmark, faMinus } from "@fortawesome/free-solid-svg-icons";
@@ -9,9 +9,10 @@ import LineWindow from "./LineWindow.jsx";
 import AreaWindow from "./AreaWindow.jsx";
 import TrackWindow from "./TrackWindow.jsx";
 import Class4Window from "./Class4Window.jsx";
+import { generatePlotTitle } from "../Map/featureUtils.js";
+import { MapFeaturesContext } from "../../contexts/MapContext";
 
 const ActivePlotsContainer = ({
-  plotData,
   dataset0,
   dataset1,
   mapSettings,
@@ -26,27 +27,36 @@ const ActivePlotsContainer = ({
   class4Type,
   swapViews,
 }) => {
-  const handleMinimize = (plot) => {
-    let plots = [...plotData];
-    const idx = plots.findIndex((prevPlot) => plot.id === prevPlot.id);
-    plots[idx] = { ...plots[idx], active: false };
-    action("updatePlots", plots);
+  const { plotFeatures, setPlotFeatures } = useContext(MapFeaturesContext);
+
+  const handleMinimize = (plotFeature) => {
+    setPlotFeatures((prevPlotFeatures) =>
+      prevPlotFeatures.map((prevPlotFeature) =>
+        prevPlotFeature.id === plotFeature.id
+          ? { ...prevPlotFeature, active: false }
+          : prevPlotFeature,
+      ),
+    );
   };
 
-  const handleClose = (plot) => {
-    action("closePlot", plot);
+  const handleClose = (plotFeature) => {
+    setPlotFeatures((prevPlotFeatures) =>
+      prevPlotFeatures.filter((p) => p.id !== plotFeature.id),
+    );
   };
 
-  const createPlotComponent = (plot) => {
-    switch (plot.featureClass) {
+  const createPlotComponent = (feature) => {
+    const props = feature.properties;
+
+    switch (props.class) {
       case "user-added":
       case "predefined":
-        switch (plot.geometryType) {
+        switch (props.geometryType) {
           case "Point":
             return (
               <PointWindow
                 dataset={dataset0}
-                plotData={plot}
+                feature={feature}
                 mapSettings={mapSettings}
                 updateDataset={updateDataset0}
                 init={subquery}
@@ -59,7 +69,7 @@ const ActivePlotsContainer = ({
               <LineWindow
                 dataset0={dataset0}
                 dataset1={dataset1}
-                plotData={plot}
+                feature={feature}
                 mapSettings={mapSettings}
                 names={names}
                 onUpdate={updateDataset0}
@@ -77,7 +87,7 @@ const ActivePlotsContainer = ({
               <AreaWindow
                 dataset0={dataset0}
                 dataset1={dataset1}
-                plotData={plot}
+                feature={feature}
                 mapSettings={mapSettings}
                 names={names}
                 updateDataset0={updateDataset0}
@@ -96,7 +106,7 @@ const ActivePlotsContainer = ({
             return (
               <PointWindow
                 dataset={dataset0}
-                plotData={plot}
+                feature={feature}
                 mapSettings={mapSettings}
                 updateDataset={updateDataset0}
                 init={subquery}
@@ -108,10 +118,9 @@ const ActivePlotsContainer = ({
             return (
               <TrackWindow
                 dataset={dataset0}
-                plotData={plot}
+                feature={feature}
                 observationQuery={observationQuery}
                 names={names}
-                onUpdate={updateDataset0}
                 init={subquery}
                 action={action}
               />
@@ -121,7 +130,7 @@ const ActivePlotsContainer = ({
         return (
           <Class4Window
             dataset={dataset0.id}
-            plotData={plot}
+            feature={feature}
             class4type={plot.class4type || class4Type}
             init={subquery}
             action={action}
@@ -131,9 +140,10 @@ const ActivePlotsContainer = ({
     }
   };
 
-  let activePlots = plotData.filter((plot) => plot.active);
+  let activePlots = plotFeatures.filter((plot) => plot.active);
   let plotComponents = activePlots.map((plot) => {
     let plotWindow = createPlotComponent(plot);
+    let plotTitle = generatePlotTitle(plot);
     return (
       <div
         key={plot.id}
@@ -142,7 +152,7 @@ const ActivePlotsContainer = ({
         }`}
       >
         <div className="plot-window-header">
-          <h5 className="plot-window-title">{plot.title}</h5>
+          <h5 className="plot-window-title">{plotTitle}</h5>
           <div className="plot-window-controls">
             <Button
               variant="outline-primary"
@@ -179,7 +189,6 @@ const ActivePlotsContainer = ({
 };
 
 ActivePlotsContainer.propTypes = {
-  plotData: PropTypes.array.isRequired,
   dataset0: PropTypes.object.isRequired,
   dataset1: PropTypes.object.isRequired,
   mapSettings: PropTypes.object.isRequired,

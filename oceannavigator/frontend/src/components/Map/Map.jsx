@@ -1,5 +1,6 @@
 import {
   forwardRef,
+  useContext,
   useEffect,
   useImperativeHandle,
   useRef,
@@ -17,6 +18,7 @@ import { platformModifierKeyOnly } from "ol/events/condition";
 import "ol/ol.css";
 
 import HoverPopup from "./HoverPopup.jsx";
+import { MapFeaturesContext } from "../../contexts/MapContext";
 
 const Map = forwardRef(
   (
@@ -32,9 +34,12 @@ const Map = forwardRef(
     ref,
   ) => {
     const [overlayCoordinates, setOverlayCoordinates] = useState();
+
     const mapRef = useRef(null);
     const popupElement = useRef(null);
     const hoverTimer = useRef();
+
+    const { updatePlotFeatures } = useContext(MapFeaturesContext);
 
     useImperativeHandle(ref, () => map, [map]);
 
@@ -67,6 +72,24 @@ const Map = forwardRef(
         var pixel = olMap.getEventPixel(e.originalEvent);
         var hit = olMap.hasFeatureAtPixel(pixel);
         olMap.getViewport().style.cursor = hit ? "pointer" : "";
+      });
+
+      olMap.on("dblclick", (e) => {
+        const select = olMap
+          .getInteractions()
+          .getArray()
+          .find((interaction) => interaction.get("id") === "select-features");
+
+        if (!select) return;
+
+        const feature = olMap.forEachFeatureAtPixel(
+          olMap.getEventPixel(e.originalEvent),
+          (feature, _) => feature,
+        );
+        let selected = select.getFeatures().getArray();
+        if (selected.includes(feature)) {
+          updatePlotFeatures(feature, olMap);
+        }
       });
 
       const dragBox = new DragBox({

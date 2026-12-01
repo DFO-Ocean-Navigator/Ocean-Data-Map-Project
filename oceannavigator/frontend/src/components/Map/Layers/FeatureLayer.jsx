@@ -36,12 +36,16 @@ export function FeatureLayer({ source, map, projection }) {
 
   useEffect(() => {
     const layer = layerRef.current;
-    if (!layer) return;
+    if (!layer || !map || !source) return;
 
-    if (source !== undefined) {
-      layer.setSource(source);
-    }
-  }, [layerRef.current, source]);
+    source.getFeatures().forEach((f) => {
+      if (f.getId() === undefined) {
+        f.setId(f.get("id") ?? crypto.randomUUID());
+      }
+    });
+
+    layer.setSource(source);
+  }, [map, source]);
 
   useEffect(() => {
     const layer = layerRef.current;

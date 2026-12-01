@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useContext, useMemo } from "react";
+import React, { useEffect, useContext, useMemo } from "react";
 
 import View from "ol/View.js";
 import proj4 from "proj4";

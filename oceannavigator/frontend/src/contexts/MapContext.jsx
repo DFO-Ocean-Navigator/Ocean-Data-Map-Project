@@ -1,10 +1,12 @@
-import { createContext, useMemo, useState } from "react";
+import { createContext, useCallback, useMemo, useState } from "react";
+import GeoJSON from "ol/format/GeoJSON";
 
 import { MAP_DEFAULTS } from "../components/Defaults.js";
 
 export const MapInstancesContext = createContext(null);
 export const MapSettingsContext = createContext(null);
 export const MapToolsContext = createContext(null);
+export const MapFeaturesContext = createContext(null);
 
 export function MapProvider({ children }) {
   const [map0, setMap0] = useState();
@@ -22,12 +24,90 @@ export function MapProvider({ children }) {
   const [obsDrawActive, setObsDrawActive] = useState(false);
   const [obsDrawType, setObsDrawType] = useState("Point");
 
-  const updateMapSettings = (key, value) => {
+  const [mapFeatures, setMapFeatures] = useState([]);
+  const [selectedFeatures, setSelectedFeatures] = useState([]);
+  const [plotFeatures, setPlotFeatures] = useState([]);
+
+  const updateMapSettings = useCallback((key, value) => {
     setMapSettings((prevMapSettings) => ({
       ...prevMapSettings,
       [key]: value,
     }));
-  };
+  }, []);
+
+  const getFeatureSource = useCallback(
+    (targetMap = map0) => {
+      if (!targetMap) return null;
+      const featureLayer = targetMap
+        .getLayers()
+        .getArray()
+        .find((layer) => layer.get("name") === "feature-layer");
+      return featureLayer?.getSource() ?? null;
+    },
+    [map0],
+  );
+
+  const syncFeaturesFromMap = useCallback(
+    (targetMap = map0) => {
+      const source = getFeatureSource(targetMap);
+      if (!source) return;
+
+      const rawFeatures = source.getFeatures();
+      const geoJson = new GeoJSON().writeFeaturesObject(rawFeatures, {
+        dataProjection: "EPSG:4326",
+        featureProjection: targetMap.getView().getProjection(),
+      });
+
+      setMapFeatures(geoJson.features);
+    },
+    [map0, getFeatureSource],
+  );
+
+  const updateFeatureProperties = useCallback(
+    (featureId, newProps) => {
+      const source = getFeatureSource(map0);
+      if (!source) return;
+
+      const target = source.getFeatureById(featureId);
+      if (target) {
+        target.setProperties(newProps);
+        syncFeaturesFromMap(map0);
+      }
+    },
+    [map0, getFeatureSource, syncFeaturesFromMap],
+  );
+
+  const updatePlotFeatures = useCallback(
+  (feature, targetMap = map0) => {
+    if (!feature || !targetMap) return;
+
+    const featureObject = new GeoJSON().writeFeatureObject(feature, {
+      dataProjection: "EPSG:4326",
+      featureProjection: targetMap.getView().getProjection(),
+    });
+
+    const featureId = featureObject.id ?? feature.getId() ?? feature.get("id");
+
+    setPlotFeatures((prevPlotFeatures = []) => {
+      const existingIdx = prevPlotFeatures.findIndex(
+        (data) => data.id === featureId,
+      );
+
+      if (existingIdx > -1) {
+        return prevPlotFeatures.map((p, idx) => ({
+          ...p,
+          active: idx === existingIdx,
+        }));
+      }
+
+      return [
+        ...prevPlotFeatures.map((p) => ({ ...p, active: false })),
+        { ...featureObject, id: featureId, active: true },
+      ];
+    });
+  },
+  [map0],
+);
 
   const instancesValue = useMemo(
     () => ({ map0, setMap0, map1, setMap1 }),
@@ -36,7 +116,7 @@ export function MapProvider({ children }) {
 
   const settingsValue = useMemo(
     () => ({ mapSettings, updateMapSettings }),
-    [mapSettings],
+    [mapSettings, updateMapSettings],
   );
 
   const toolsValue = useMemo(
@@ -53,11 +133,34 @@ export function MapProvider({ children }) {
     [drawActive, drawFeatureType, obsDrawActive, obsDrawType],
   );
 
+  const featuresValue = useMemo(
+    () => ({
+      mapFeatures,
+      setMapFeatures,
+      plotFeatures,
+      setPlotFeatures,
+      updatePlotFeatures,
+      selectedFeatures,
+      setSelectedFeatures,
+      updateFeatureProperties,
+      syncFeaturesFromMap,
+    }),
+    [
+      mapFeatures,
+      plotFeatures,
+      selectedFeatures,
+      updateFeatureProperties,
+      syncFeaturesFromMap,
+    ],
+  );
+
   return (
     <MapInstancesContext.Provider value={instancesValue}>
       <MapSettingsContext.Provider value={settingsValue}>
         <MapToolsContext.Provider value={toolsValue}>
-          {children}
+          <MapFeaturesContext.Provider value={featuresValue}>
+            {children}
+          </MapFeaturesContext.Provider>
         </MapToolsContext.Provider>
       </MapSettingsContext.Provider>
     </MapInstancesContext.Provider>

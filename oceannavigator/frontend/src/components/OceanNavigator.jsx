@@ -8,7 +8,7 @@ import { useTranslation } from "react-i18next";
 
 import { DATASET_DEFAULTS, MAP_DEFAULTS } from "./Defaults.js";
 import MapContainer from "./Map/MapContainer.jsx";
-import { getPlotData } from "./Map/featuresUtils.js";
+import { getPlotData } from "./Map/featureUtils.js";
 import MapInputs from "./MapInputs.jsx";
 import MapTools from "./MapTools.jsx";
 import ScaleViewer from "./ScaleViewer.jsx";
@@ -28,7 +28,10 @@ import LinkButton from "./LinkButton.jsx";
 import BugReportButton from "./BugReportButton.jsx";
 import ReportWindow from "./Reportwindow.jsx";
 import HideOverlaysToggle from "./HideOverlaysButton.jsx";
-import { MapInstancesContext, MapSettingsContext } from "../contexts/MapContext.jsx";
+import {
+  MapInstancesContext,
+  MapSettingsContext,
+} from "../contexts/MapContext.jsx";
 
 export default function OceanNavigator({}) {
   const mapRef = useRef();
@@ -54,9 +57,9 @@ export default function OceanNavigator({}) {
   const [showOverlays, setShowOverlays] = useState(true);
 
   const { t } = useTranslation();
-  
-  const {map0} = useContext(MapInstancesContext)
-  const {mapSettings, setMapSettings} = useContext(MapSettingsContext)
+
+  const { map0 } = useContext(MapInstancesContext);
+  const { mapSettings, setMapSettings } = useContext(MapSettingsContext);
 
   const queryClient = useQueryClient();
 
@@ -388,8 +391,7 @@ export default function OceanNavigator({}) {
             />
           )}
         </div>
-
-        <MinimizedPlotBar plotData={plotData} action={action} />
+        <MinimizedPlotBar />
         <AnnotationButton
           uiSettings={uiSettings}
           updateUI={updateUI}
@@ -403,16 +405,13 @@ export default function OceanNavigator({}) {
         <BugReportButton action={action} updateUI={updateUI} />
         <ToggleLanguage />
       </div>
-
       <MapContainer
         dataset0={dataset0}
         dataset1={dataset1}
         class4Type={class4Type}
-        action={action}
         updateUI={updateUI}
         compareDatasets={compareDatasets}
       />
-
       <MapInputs
         dataset0={dataset0}
         dataset1={dataset1}
@@ -425,16 +424,13 @@ export default function OceanNavigator({}) {
         showCompare={true}
         show={showOverlays}
       />
-
       <MapTools
         uiSettings={uiSettings}
         updateUI={updateUI}
         action={action}
         show={showOverlays}
       />
-
       <ActivePlotsContainer
-        plotData={plotData}
         dataset0={dataset0}
         dataset1={dataset1}
         mapSettings={mapSettings}
@@ -494,7 +490,6 @@ export default function OceanNavigator({}) {
             {t("Mobile Device Warning")}
           </Modal.Title>
         </Modal.Header>
-
         <Modal.Body>
           {t(
             "This application has not be optimized for mobile devices. Please consider using a computer.",

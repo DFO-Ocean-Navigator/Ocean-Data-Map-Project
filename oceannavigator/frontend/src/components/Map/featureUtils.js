@@ -285,14 +285,14 @@ export function loadPredefinedFeatures(map, featureType, projection) {
   getMapFeatures(url, featureLayerSource, projection);
 }
 
-const convertCoords = (coordinates, projection) => {
+export const convertCoords = (coordinates, projection) => {
   return coordinates.map((coordinate) => {
     coordinate = transform(coordinate, projection, "EPSG:4326");
     return [coordinate[1], coordinate[0]];
   });
 };
 
-const formatLatLon = (latitude, longitude) => {
+export const formatLatLon = (latitude, longitude) => {
   latitude = latitude > 90 ? 90 : latitude;
   latitude = latitude < -90 ? -90 : latitude;
   longitude = longitude > 180 ? longitude - 360 : longitude;
@@ -306,7 +306,62 @@ const formatLatLon = (latitude, longitude) => {
   return formatted;
 };
 
+export const getLineDistance = (line) => {
+  var dist = 0;
+  for (let i = 1; i < line.length; i++) {
+    let start = [line[i - 1][1], line[i - 1][0]];
+    let end = [line[i][1], line[i][0]];
+    dist += getDistance(start, end);
+  }
+
+  return dist;
+};
+
+export const generatePlotTitle = (feature) => {
+  const featureClass = feature.properties.class;
+  const name = feature?.name;
+  const coordinates = feature.geometry.coordinates;
+  const geometryType = feature.geometry.type;
+
+  let title;
+  switch (featureClass) {
+    case "observation":
+      title = id ? `${type} - ${id}` : type;
+      break;
+    case "class4":
+      title = id ? `Class4 - ${id.trim()}` : "Class4";
+      break;
+    case "predefined":
+      title = name;
+      break;
+    case "user-added":
+      if (geometryType === "Point") {
+        if (coordinates.every(Array.isArray)) {
+          title = "";
+        } else {
+          title = name ? name : `(${coordinates[0].toFixed(4)}, ${coordinates[1].toFixed(4)})`;
+        }
+        title = "Point: " + title;
+      } else if (geometryType === "LineString") {
+        title = `Line -  ${
+          name && name[0] !== undefined
+            ? name
+            : coordinates.length + " Vertices"
+        }`;
+      } else if (geometryType === "Polygon") {
+        title = `Area -  ${
+          name && name[0] !== undefined
+            ? name
+            : coordinates.length + " Vertices"
+        }`;
+      }
+  }
+
+  return title;
+};
+
 export function getPlotData(map, projection) {
+  if (!map) return;
   const select = getSelectInteraction(map);
   let selectedFeatures = select.getFeatures().getArray();
   if (selectedFeatures.length == 0) {
