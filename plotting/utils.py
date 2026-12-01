@@ -8,6 +8,7 @@ import numpy as np
 import pint
 
 from oceannavigator.settings import get_settings
+from time import strftime
 
 settings = get_settings()
 
@@ -50,6 +51,9 @@ def get_mimetype(filetype: str):
         mime = "text/csv"
     elif filetype == "nc":
         mime = "application/postscript"
+    elif filetype == "jjyy":
+        mime = "text/plain"
+        filetype = "txt"
     else:
         filetype = "png"
         mime = "image/png"
@@ -279,7 +283,7 @@ def convert_to_imperial(use_imperial_units, depths, data, variables, variable_un
 
 
 # Defining igoss_ascii Helper Functions:
-def format_igoss_header(self, points, time):
+def format_igoss_header(points, time):
     north_east_quad = 1
     south_east_quad = 3
     south_west_quad = 5
@@ -313,13 +317,13 @@ def format_igoss_header(self, points, time):
     return np.reshape(igoss_header, (len(points), 1, jjyy_cols))
 
 
-def apply_lower_temp_limit(self, data):
+def apply_lower_temp_limit(data):
     return np.where(data <= -10, -9.9, data)  # JJYY lower temperature limit is -9.9
 
 
-def format_igoss_data(self, data, depths):
+def format_igoss_data(data, depths):
     mask_indices = data.mask
-    data = self.apply_lower_temp_limit(data)
+    data = apply_lower_temp_limit(data)
     temp_str = np.char.replace(np.char.mod('%04.1f', data), '.', '')  # JJYY formatted temperatures
     temp_str = np.char.replace(temp_str, '-', '5')                    # 5 is used to indicate negative temperatures
     depths_str = np.char.mod('%02i', np.round(depths % 100))          # JJYY formatted depths
@@ -328,15 +332,15 @@ def format_igoss_data(self, data, depths):
     return jjyy
 
 
-def insert_depth_division(self, depths, jjyy, mask_indices): 
+def insert_depth_division(depths, jjyy, mask_indices): 
     depth_div = np.char.mod('999%02i', depths/100)
     idx = np.where(depth_div[0, 0, :-1] != depth_div[0, 0, 1:])[0] + 1
     depth_div[mask_indices] = ''
     return np.insert(jjyy, idx, depth_div[:, :, idx], axis=2)
 
 
-def insert_closing_element(self, jjyy):
-    closing_element = ['00000', 'SHIP']
+def insert_closing_element(jjyy):
+    closing_element = ['00000', 'ONAV']
     jjyy_cols = 7
     for i in range(len(jjyy)):
         data_idx = np.max(np.where(jjyy[i, :, :].flatten() != ''))
