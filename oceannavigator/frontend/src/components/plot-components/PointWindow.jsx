@@ -38,7 +38,9 @@ export default function PointWindow({
   // UI state
   const [selected, setSelected] = useState(
     init?.selected ??
-      (feature.properties.class === "observation" ? TabEnum.OBSERVATION : TabEnum.PROFILE),
+      (feature.properties.class === "observation"
+        ? TabEnum.OBSERVATION
+        : TabEnum.PROFILE),
   );
 
   // Display settings
@@ -319,7 +321,7 @@ export default function PointWindow({
   let plotType = "";
   let plotQuery = {
     dataset: plotDataset.id,
-    names: names,
+    names: feature.properties?.name,
     plotTitle: plotTitles[selected - 1],
   };
 
@@ -329,11 +331,15 @@ export default function PointWindow({
     ),
   );
 
+  const station = feature.geometry.coordinates.every(Array.isArray)
+    ? feature.geometry.coordinates
+    : [feature.geometry.coordinates];
+
   switch (selected) {
     case TabEnum.PROFILE:
       plotQuery = {
         ...plotQuery,
-        station: [feature.geometry.coordinates],
+        station: station,
         showmap: showMap,
         unitSelection: plotDataset.unitSelection,
         time: plotDataset.time.id,
@@ -349,7 +355,7 @@ export default function PointWindow({
       let salId = variables.data.find((v) => /salin/i.test(v.value)).id;
       plotQuery = {
         ...plotQuery,
-        station: [feature.geometry.coordinates],
+        station: station,
         showmap: showMap,
         unitSelection: plotDataset.unitSelection,
         time: plotDataset.time.id,
@@ -361,7 +367,7 @@ export default function PointWindow({
     case TabEnum.TS:
       plotQuery = {
         ...plotQuery,
-        station: [feature.geometry.coordinates],
+        station: station,
         showmap: showMap,
         unitSelection: plotDataset.unitSelection,
         time: plotDataset.time.id,
@@ -371,7 +377,7 @@ export default function PointWindow({
     case TabEnum.SOUND:
       plotQuery = {
         ...plotQuery,
-        station: [feature.geometry.coordinates],
+        station: station,
         showmap: showMap,
         unitSelection: plotDataset.unitSelection,
         time: plotDataset.time.id,
@@ -399,7 +405,7 @@ export default function PointWindow({
         variable_range: axisRange,
         showmap: showMap,
         unitSelection: plotDataset.unitSelection,
-        station: [feature.geometry.coordinates],
+        station: station,
         depth: plotDataset.depth,
         starttime: plotDataset.starttime.id,
         endtime: plotDataset.time.id,
