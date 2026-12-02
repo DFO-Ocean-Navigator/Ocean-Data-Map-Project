@@ -88,7 +88,7 @@ const Map = forwardRef(
         );
         let selected = select.getFeatures().getArray();
         if (selected.includes(feature)) {
-          updatePlotFeatures(feature, olMap);
+          updatePlotFeatures(selected, olMap);
         }
       });
 

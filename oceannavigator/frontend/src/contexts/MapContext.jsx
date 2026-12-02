@@ -78,36 +78,42 @@ export function MapProvider({ children }) {
   );
 
   const updatePlotFeatures = useCallback(
-  (feature, targetMap = map0) => {
-    if (!feature || !targetMap) return;
+    (features, targetMap = map0) => {
+      if (!features || !targetMap) return;
 
-    const featureObject = new GeoJSON().writeFeatureObject(feature, {
-      dataProjection: "EPSG:4326",
-      featureProjection: targetMap.getView().getProjection(),
-    });
+      const featureObjects = new GeoJSON().writeFeaturesObject(features, {
+        dataProjection: "EPSG:4326",
+        featureProjection: targetMap.getView().getProjection(),
+      });
 
-    const featureId = featureObject.id ?? feature.getId() ?? feature.get("id");
-
-    setPlotFeatures((prevPlotFeatures = []) => {
-      const existingIdx = prevPlotFeatures.findIndex(
-        (data) => data.id === featureId,
-      );
-
-      if (existingIdx > -1) {
-        return prevPlotFeatures.map((p, idx) => ({
-          ...p,
-          active: idx === existingIdx,
-        }));
+      let featureObject = featureObjects.features[0];
+      if (features.length > 1) {
+        const featureIds = featureObjects.features.map((f) => f.id).sort();
+        featureObject.id = featureIds.join("-");
+        featureObject.geometry.coordinates = featureObjects.features.map((f) => f.geometry.coordinates);
+        featureObject.properties.name = featureObjects.features.map((f) => f.properties.name);
       }
 
-      return [
-        ...prevPlotFeatures.map((p) => ({ ...p, active: false })),
-        { ...featureObject, id: featureId, active: true },
-      ];
-    });
-  },
-  [map0],
-);
+      setPlotFeatures((prevPlotFeatures = []) => {
+        const existingIdx = prevPlotFeatures.findIndex(
+          (feature) => feature.id === featureObject.id,
+        );
+
+        if (existingIdx > -1) {
+          return prevPlotFeatures.map((p, idx) => ({
+            ...p,
+            active: idx === existingIdx,
+          }));
+        }
+
+        return [
+          ...prevPlotFeatures.map((p) => ({ ...p, active: false })),
+          { ...featureObject, id: featureObject.id, active: true },
+        ];
+      });
+    },
+    [map0],
+  );
 
   const instancesValue = useMemo(
     () => ({ map0, setMap0, map1, setMap1 }),
