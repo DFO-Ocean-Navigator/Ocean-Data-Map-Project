@@ -1,19 +1,28 @@
 import Overlay from "ol/Overlay.js";
 
 export class AnnotationOverlay extends Overlay {
-  constructor(text, position, linkedOverlay = null) {
+  constructor({
+    text,
+    position,
+    distanceLine = null,
+    id = null,
+    linkedOverlay = null,
+    removeFeatures = null,
+  }) {
     const element = document.createElement("div");
     element.className = "annotation-container";
     element.innerHTML = `
       <div class="annotation-box">
         <button class="annotation-close">×</button>
         <div class="annotation-text">${text}</div>
+        <div class="annotation-text">${distanceLine}</div>
         <div class="annotation-arrow arrow-0"></div>
       </div>
     `;
 
     super({
-      id: `annotation_${Date.now()}_${Math.random().toString(36).slice(2)}`,
+      id:
+        id || `annotation_${Date.now()}_${Math.random().toString(36).slice(2)}`,
       element,
       position,
       positioning: "bottom-center",
@@ -23,6 +32,8 @@ export class AnnotationOverlay extends Overlay {
     this.text = text;
     this.linkedOverlay = linkedOverlay;
     this.arrowDirection = 0;
+    this.distanceLine = distanceLine;
+    this.removeFeatures = removeFeatures;
 
     // Cache DOM elements
     this.box = element.querySelector(".annotation-box");
@@ -106,11 +117,14 @@ export class AnnotationOverlay extends Overlay {
   }
 
   linkOverlay(map) {
-    this.linkedOverlay = new AnnotationOverlay(
-      this.text,
-      this.getPosition(),
-      this,
-    );
+    this.linkedOverlay = new AnnotationOverlay({
+      text: this.text,
+      position: this.getPosition(),
+      distanceLine: this.distanceLine,
+      id: this.getId(),
+      linkedOverlay: this,
+      removeFeatures: this.removeFeatures,
+    });
     this.linkedOverlay.arrowDirection = this.arrowDirection;
     this.updateArrow(
       this.linkedOverlay.getElement().querySelector(".annotation-arrow"),
@@ -130,9 +144,11 @@ export class AnnotationOverlay extends Overlay {
     const map = this.getMap();
     if (map) {
       map.removeOverlay(this);
+      this.removeFeatures([this.id]);
     }
     if (this.linkedOverlay) {
       this.linkedOverlay.getMap()?.removeOverlay(this.linkedOverlay);
+      this.linkedOverlay.getMap()?.removeFeatures([this.linkedOverlay.id]);
     }
 
     this.cleanup();

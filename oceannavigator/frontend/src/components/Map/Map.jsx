@@ -39,7 +39,7 @@ import {
   getQuiverSource,
   removeMapInteractions,
   createFeatureTextStyle,
-  distanceStyle,
+  // distanceStyle,
 } from "./utils";
 import {
   getDrawAction,
@@ -133,7 +133,6 @@ const Map = forwardRef((props, ref) => {
   );
   const [featureVectorSource, setFeatureVectorSource] = useState();
   const [obsDrawSource, setObsDrawSource] = useState();
-  const [distanceSource, setDistanceSource] = useState();
   const [drawActions, setDrawActions] = useState({ map0: null, map1: null });
   const [popupCoordinates, setPopupCoordinates] = useState();
   const [hoverSelect0, setHoverSelect0] = useState();
@@ -193,7 +192,6 @@ const Map = forwardRef((props, ref) => {
     );
 
     const newObsDrawSource = new VectorSource({ features: [] });
-    const newDistanceSource = new VectorSource({ features: [] });
 
     const newMap = createMap(
       props.mapSettings,
@@ -201,7 +199,6 @@ const Map = forwardRef((props, ref) => {
       layerData0,
       newLayerFeatureVector,
       newObsDrawSource,
-      newDistanceSource,
       MAX_ZOOM[props.mapSettings.projection],
       mapRef0,
     );
@@ -226,7 +223,6 @@ const Map = forwardRef((props, ref) => {
     setLayerBasemap(mapLayers[0]);
     setFeatureVectorSource(newFeatureVectorSource);
     setObsDrawSource(newObsDrawSource);
-    setDistanceSource(newDistanceSource);
   }, []);
 
   useEffect(() => {
@@ -250,7 +246,6 @@ const Map = forwardRef((props, ref) => {
         layerData1,
         newLayerFeatureVector,
         obsDrawSource,
-        distanceSource,
         MAX_ZOOM[props.mapSettings.projection],
         mapRef1,
       );
@@ -1064,17 +1059,33 @@ const Map = forwardRef((props, ref) => {
     stopFeatureDraw();
     // sets up drawing for both maps
     for (const map of props.compareDatasets && map1 ? [map0, map1] : [map0]) {
-      const draw = getDrawAction(distanceSource, "LineString");
-      draw.getOverlay().setStyle(distanceStyle); // temporary white line when drawing
+      const draw = getDrawAction(featureVectorSource, "LineString");
       draw.on("drawend", (e) => {
+        const coordinates = e.feature.getGeometry().getCoordinateAt(0.5);
+        const id = `annotation_${Date.now()}_${Math.random().toString(36).slice(2)}`;
+        e.feature.setId(id);
+        e.feature.setProperties({ class: "annotation" });
         const meters = createPlotData(
           [e.feature],
           props.mapSettings.projection,
-        ).distance; // gets distance from getLineDistance
-
+        ).distance;
         const label = `Distance: ${(meters / 1000).toFixed(2)} km`;
-        e.feature.set("distanceLabel", text ? `${label}\n${text}` : label);
+        let overlay = new AnnotationOverlay({
+          text: text,
+          position: coordinates,
+          distanceLine: label,
+          id: id,
+          removeFeatures: removeFeatures,
+        });
+        map0.addOverlay(overlay);
+        setAnnotationOverlays((prev) => [...prev, overlay]);
+
+        if (props.compareDatasets && map1) {
+          overlay.linkOverlay(map1);
+        }
         distanceLines.current.push(e.feature);
+
+        stopFeatureDraw();
       });
       map.addInteraction(draw);
     }
@@ -1129,7 +1140,7 @@ const Map = forwardRef((props, ref) => {
   const undoAnnotationLabel = () => {
     const lastLine = distanceLines.current.pop();
     if (lastLine) {
-      distanceSource.removeFeature(lastLine);
+      featureVectorSource.removeFeature(lastLine);
       return;
     }
     if (annotationOverlays.length > 0) {
@@ -1159,7 +1170,7 @@ const Map = forwardRef((props, ref) => {
 
     setAnnotationOverlays([]);
     if (distanceDrawing.current) stopFeatureDraw();
-    distanceSource.clear();
+    featureVectorSource.clear();
     distanceLines.current = [];
   };
 

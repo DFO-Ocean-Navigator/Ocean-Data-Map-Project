@@ -123,47 +123,12 @@ export const getBasemap = (
   }
 };
 
-export const distanceStyle = (feature) => {
-  const distanceLineStyle = [
-    new Style({
-      stroke: new Stroke({ color: "#000000", width: 5 }),
-    }),
-    new Style({
-      stroke: new Stroke({ color: "#ffffff", width: 3 }),
-    }),
-  ];
-
-  const label = feature.get("distanceLabel");
-  if (!label) return distanceLineStyle;
-
-  const coordinates = feature.getGeometry().getCoordinates();
-  return [
-    ...distanceLineStyle,
-    new Style({
-      geometry: new olgeom.Point(coordinates[coordinates.length - 1]),
-      text: new Text({
-        text: label,
-        font: "12px sans-serif",
-        fill: new Fill({ color: "#333" }),
-        backgroundFill: new Fill({ color: "#fff" }),
-        backgroundStroke: new Stroke({ color: "#ccc", width: 1 }),
-        padding: [8, 12, 8, 12],
-        textAlign: "center",
-        textBaseline: "bottom",
-        offsetX: +30,
-        offsetY: -30,
-      }),
-    }),
-  ];
-};
-
 export const createMap = (
   mapSettings,
   mapView,
   layerData,
   layerFeatureVector,
   obsDrawSource,
-  distanceSource,
   maxZoom,
   mapRef,
 ) => {
@@ -227,12 +192,6 @@ export const createMap = (
 
   const newLayerObsDraw = new VectorLayer({ source: obsDrawSource });
 
-  const newLayerDistance = new VectorLayer({
-    source: distanceSource,
-    style: distanceStyle,
-  });
-  newLayerDistance.set("distanceLayer", true);
-
   const anchor = [0.5, 0.5];
   const newLayerQuiver = new VectorTileLayer({
     source: null, // set source during update function below
@@ -268,7 +227,6 @@ export const createMap = (
       layerFeatureVector,
       newLayerObsDraw,
       newLayerQuiver,
-      newLayerDistance,
     ],
     controls: defaultControls({
       rotate: false,
@@ -310,7 +268,6 @@ export const createMap = (
   layerFeatureVector.setZIndex(5);
   newLayerObsDraw.setZIndex(6);
   newLayerQuiver.setZIndex(100);
-  newLayerDistance.setZIndex(7);
 
   return mapObject;
 };
@@ -427,6 +384,15 @@ export const createFeatureVectorLayer = (source, mapSettings) => {
             break;
         }
         return new Style({ image: image });
+      } else if (feat.get("class") == "annotation") {
+        return [
+          new Style({
+            stroke: new Stroke({ color: "#000000", width: 5 }),
+          }),
+          new Style({
+            stroke: new Stroke({ color: "#ffffff", width: 3 }),
+          }),
+        ];
       } else {
         switch (feat.get("type")) {
           case "Polygon":
