@@ -1,21 +1,30 @@
 import Overlay from "ol/Overlay.js";
+import { createPlotData } from "./utils";
 
 export class AnnotationOverlay extends Overlay {
   constructor({
     text,
     position,
+    type = "point",
+    feature = null,
+    projection = null,
     distanceLine = null,
     id = null,
     linkedOverlay = null,
     removeFeatures = null,
   }) {
+    if (type === "distance" && feature) {
+      position = feature.getGeometry().getCoordinateAt(0.5);
+      const meters = createPlotData([feature], projection).distance;
+      distanceLine = `Distance: ${(meters / 1000).toFixed(2)} km`;
+    }
     const element = document.createElement("div");
     element.className = "annotation-container";
     element.innerHTML = `
       <div class="annotation-box">
         <button class="annotation-close">×</button>
         <div class="annotation-text">${text}</div>
-        <div class="annotation-text">${distanceLine}</div>
+         ${type === "distance" ? `<div class="annotation-text">${distanceLine}</div>` : ""}
         <div class="annotation-arrow arrow-0"></div>
       </div>
     `;
@@ -34,6 +43,7 @@ export class AnnotationOverlay extends Overlay {
     this.arrowDirection = 0;
     this.distanceLine = distanceLine;
     this.removeFeatures = removeFeatures;
+    this.type = type;
 
     // Cache DOM elements
     this.box = element.querySelector(".annotation-box");
@@ -42,8 +52,12 @@ export class AnnotationOverlay extends Overlay {
 
     // Single event listener
     this.handleEvents = this.handleEvents.bind(this);
-    element.addEventListener("mousedown", this.handleEvents);
     element.addEventListener("click", this.handleEvents);
+
+    if (type === "point")
+    element.addEventListener("mousedown", this.handleEvents);
+      
+    
   }
 
   handleEvents(e) {
@@ -54,7 +68,7 @@ export class AnnotationOverlay extends Overlay {
       return;
     }
 
-    if (type === "click" && !this.isDragging) {
+    if (type === "click" && !this.isDragging && this.type === "point") {
       this.rotateArrow();
     } else if (type === "mousedown") {
       this.startDrag(e);
@@ -118,6 +132,7 @@ export class AnnotationOverlay extends Overlay {
 
   linkOverlay(map) {
     this.linkedOverlay = new AnnotationOverlay({
+      type: this.type,
       text: this.text,
       position: this.getPosition(),
       distanceLine: this.distanceLine,

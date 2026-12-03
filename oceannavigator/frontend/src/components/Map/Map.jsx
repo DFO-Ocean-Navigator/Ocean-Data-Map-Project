@@ -536,6 +536,7 @@ const Map = forwardRef((props, ref) => {
 
   const createSelect = () => {
     const newSelect = new Select({
+      filter: (feature) => feature.get("class") !== "annotation",
       layers: (layer) => !layer.get("distanceLayer"),
       style: function (feat, res) {
         const styles = [
@@ -597,7 +598,8 @@ const Map = forwardRef((props, ref) => {
       layers: [layerFeatureVector],
       filter: (feature) =>
         feature.get("type") !== "class4" &&
-        feature.get("class") !== "observation",
+        feature.get("class") !== "observation" &&
+        feature.get("class") !== "annotation",
       style: (feature, resolution) => {
         const isSelected = selectInteraction
           .getFeatures()
@@ -1061,19 +1063,14 @@ const Map = forwardRef((props, ref) => {
     for (const map of props.compareDatasets && map1 ? [map0, map1] : [map0]) {
       const draw = getDrawAction(featureVectorSource, "LineString");
       draw.on("drawend", (e) => {
-        const coordinates = e.feature.getGeometry().getCoordinateAt(0.5);
         const id = `annotation_${Date.now()}_${Math.random().toString(36).slice(2)}`;
         e.feature.setId(id);
         e.feature.setProperties({ class: "annotation" });
-        const meters = createPlotData(
-          [e.feature],
-          props.mapSettings.projection,
-        ).distance;
-        const label = `Distance: ${(meters / 1000).toFixed(2)} km`;
         let overlay = new AnnotationOverlay({
+          type: "distance",
           text: text,
-          position: coordinates,
-          distanceLine: label,
+          feature: e.feature,
+          projection: props.mapSettings.projection,
           id: id,
           removeFeatures: removeFeatures,
         });
@@ -1129,7 +1126,11 @@ const Map = forwardRef((props, ref) => {
 
   const addAnnotationLabel = (text) => {
     const coord = mapView.getCenter();
-    let overlay = new AnnotationOverlay(text, coord);
+    let overlay = new AnnotationOverlay({
+  type: "point",
+  text,
+  position: coord,
+});
     map0.addOverlay(overlay);
     setAnnotationOverlays((prev) => [...prev, overlay]);
     if (props.compareDatasets && map1) {
@@ -1274,6 +1275,7 @@ const Map = forwardRef((props, ref) => {
           return feature;
         },
       );
+      if (feature?.get("class") === "annotation") return;
       let selected = select.getFeatures().getArray();
       if (selected.includes(feature)) {
         props.action("plot");

@@ -23,7 +23,7 @@ import DoubleClickZoom from "ol/interaction/DoubleClickZoom.js";
 import Graticule from "ol/layer/Graticule.js";
 import Draw from "ol/interaction/Draw.js";
 import DragBox from "ol/interaction/DragBox.js";
-import { getDistance } from "ol/sphere";
+import { getDistance, getArea } from "ol/sphere";
 import * as olcondition from "ol/events/condition";
 import * as olgeom from "ol/geom";
 import * as olProj from "ol/proj";
@@ -766,6 +766,7 @@ export const createPlotData = (selected, projection) => {
       title = `Area -  ${
         name && name[0] !== undefined ? name : coordinates.length + " Vertices"
       }`;
+      // area = getArea(selected[0].getGeometry(), { projection }) / 1000000;
     }
   }
 
