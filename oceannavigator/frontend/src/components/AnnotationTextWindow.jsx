@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 export default function AnnotationTextWindow(props) {
   const [inputText, setInputText] = useState("");
   const [distanceMode, setDistanceMode] = useState(false);
+  const [areaMode, setAreaMode] = useState(false);
 
   const { t, i18n } = useTranslation();
 
@@ -14,6 +15,7 @@ export default function AnnotationTextWindow(props) {
     distanceMode
       ? props.mapRef.current.startDistanceDraw(text)
       : props.mapRef.current.addAnnotationLabel(text);
+    if(areaMode)props.mapRef.current.startAreaDraw(text);
     props.updateUI({ modalType: "", showModal: false });
   };
 
@@ -42,7 +44,7 @@ export default function AnnotationTextWindow(props) {
       <div className="controls mt-3">
         <Button
           onClick={onSubmit}
-          disabled={!distanceMode && !inputText.trim()}
+          disabled={!distanceMode && !areaMode && !inputText.trim()}
           variant="primary"
           className="me-2"
         >
@@ -57,6 +59,13 @@ export default function AnnotationTextWindow(props) {
           className="me-2"
         >
           {distanceMode ? t("Distance") : t("Point")}
+        </Button>
+        <Button
+          onClick={() => setAreaMode(!areaMode)}
+          variant= "secondary"
+          className="me-2"
+        >
+          {t("Area")}
         </Button>
         <Button onClick={onClear} variant="outline-danger">
           {t("Clear")}

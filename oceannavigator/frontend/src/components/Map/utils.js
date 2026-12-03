@@ -716,7 +716,7 @@ const getLineDistance = (line) => {
 };
 
 export const createPlotData = (selected, projection) => {
-  let title, type, observation, distance;
+  let title, type, observation, distance,area;
   let id = selected[0].getId();
   let name = selected.map((f) => f.get("name"));
   let coordinates = selected.map((feature) =>
@@ -766,7 +766,7 @@ export const createPlotData = (selected, projection) => {
       title = `Area -  ${
         name && name[0] !== undefined ? name : coordinates.length + " Vertices"
       }`;
-      // area = getArea(selected[0].getGeometry(), { projection }) / 1000000;
+      area = (getArea(selected[0].getGeometry(), { projection }) / 1_000_000).toFixed(2);
     }
   }
 
@@ -778,6 +778,7 @@ export const createPlotData = (selected, projection) => {
     title: title,
     name: name,
     distance,
+    area,
     active: true,
   };
 };

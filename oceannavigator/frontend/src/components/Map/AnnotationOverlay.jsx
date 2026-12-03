@@ -9,6 +9,7 @@ export class AnnotationOverlay extends Overlay {
     feature = null,
     projection = null,
     distanceLine = null,
+    polygonArea = null,
     id = null,
     linkedOverlay = null,
     removeFeatures = null,
@@ -18,6 +19,12 @@ export class AnnotationOverlay extends Overlay {
       const meters = createPlotData([feature], projection).distance;
       distanceLine = `Distance: ${(meters / 1000).toFixed(2)} km`;
     }
+
+    if (type === "area" && feature) {
+      position = feature.getGeometry().getInteriorPoint().getCoordinates();
+      const area = createPlotData([feature], projection).area;
+      polygonArea = `Area: ${area} km²`;
+    }
     const element = document.createElement("div");
     element.className = "annotation-container";
     element.innerHTML = `
@@ -25,6 +32,7 @@ export class AnnotationOverlay extends Overlay {
         <button class="annotation-close">×</button>
         <div class="annotation-text">${text}</div>
          ${type === "distance" ? `<div class="annotation-text">${distanceLine}</div>` : ""}
+         ${type === "area" ? `<div class="annotation-text">${polygonArea}</div>` : ""}
         <div class="annotation-arrow arrow-0"></div>
       </div>
     `;
@@ -42,6 +50,7 @@ export class AnnotationOverlay extends Overlay {
     this.linkedOverlay = linkedOverlay;
     this.arrowDirection = 0;
     this.distanceLine = distanceLine;
+    this.polygonArea = polygonArea;
     this.removeFeatures = removeFeatures;
     this.type = type;
 
@@ -55,9 +64,7 @@ export class AnnotationOverlay extends Overlay {
     element.addEventListener("click", this.handleEvents);
 
     if (type === "point")
-    element.addEventListener("mousedown", this.handleEvents);
-      
-    
+      element.addEventListener("mousedown", this.handleEvents);
   }
 
   handleEvents(e) {
@@ -136,6 +143,7 @@ export class AnnotationOverlay extends Overlay {
       text: this.text,
       position: this.getPosition(),
       distanceLine: this.distanceLine,
+      polygonArea: this.polygonArea,
       id: this.getId(),
       linkedOverlay: this,
       removeFeatures: this.removeFeatures,

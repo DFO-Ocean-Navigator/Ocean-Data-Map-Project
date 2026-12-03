@@ -144,6 +144,8 @@ const Map = forwardRef((props, ref) => {
   const hoverTimer = useRef();
   const distanceDrawing = useRef(false);
   const distanceLines = useRef([]);
+  const areaDrawing = useRef(false);
+  const areaLines = useRef([]);
 
   useImperativeHandle(ref, () => ({
     getViewInfo: getViewInfo,
@@ -168,6 +170,7 @@ const Map = forwardRef((props, ref) => {
     drawObsArea: drawObsArea,
     resetMap: resetMap,
     startDistanceDraw: startDistanceDraw,
+    startAreaDraw: startAreaDraw,
   }));
 
   useEffect(() => {
@@ -1086,14 +1089,47 @@ const Map = forwardRef((props, ref) => {
       });
       map.addInteraction(draw);
     }
-
     distanceDrawing.current = true;
     hoverSelect0.setActive(false);
     if (props.compareDatasets && hoverSelect1) hoverSelect1.setActive(false);
   };
 
+    const startAreaDraw = (text = '') => {
+      stopFeatureDraw();
+      for (const map of props.compareDatasets && map1 ? [map0, map1] : [map0]) {
+        const draw = getDrawAction(featureVectorSource, 'Polygon');
+        draw.on("drawend", (e) => {
+          const id = `annotation_${Date.now()}_${Math.random().toString(36).slice(2)}`;
+          e.feature.setId(id);
+          e.feature.setProperties({ class: "annotation" });
+          let overlay = new AnnotationOverlay({
+            type: "area",
+            text: text,
+            feature: e.feature,
+            projection: props.mapSettings.projection,
+            id: id,
+            removeFeatures: removeFeatures,
+          });
+          map.addOverlay(overlay);
+          setAnnotationOverlays((prev) => [...prev, overlay]);
+
+          if (props.compareDatasets && map1) {
+            overlay.linkOverlay(map1);
+          }
+           areaLines.current.push(e.feature);
+            
+          stopFeatureDraw();
+        });
+        map.addInteraction(draw);
+       }
+       areaDrawing.current = true;
+       hoverSelect0.setActive(false);
+       if (props.compareDatasets && hoverSelect1) hoverSelect1.setActive(false);
+    }
+
+
   const startFeatureDraw = () => {
-    if (distanceDrawing.current) stopFeatureDraw();
+    if (distanceDrawing.current || areaDrawing.current) stopFeatureDraw();
     let source = map0.getLayers().getArray()[5].getSource();
     let newDrawAction0 = getDrawAction(source, props.featureType);
     hoverSelect0.setActive(false);
@@ -1122,6 +1158,7 @@ const Map = forwardRef((props, ref) => {
     }
     setDrawActions({ map0: null, map1: null });
     distanceDrawing.current = false;
+    areaDrawing.current = false;
   };
 
   const addAnnotationLabel = (text) => {
@@ -1139,6 +1176,11 @@ const Map = forwardRef((props, ref) => {
   };
 
   const undoAnnotationLabel = () => {
+    const lastArea = areaLines.current.pop();
+    if (lastArea) {
+      obsAreaDrawAction.removeFeature(lastArea);
+      return;
+    }
     const lastLine = distanceLines.current.pop();
     if (lastLine) {
       featureVectorSource.removeFeature(lastLine);
@@ -1170,9 +1212,10 @@ const Map = forwardRef((props, ref) => {
     });
 
     setAnnotationOverlays([]);
-    if (distanceDrawing.current) stopFeatureDraw();
+    if (distanceDrawing.current || areaDrawing.current) stopFeatureDraw();
     featureVectorSource.clear();
     distanceLines.current = [];
+    areaLines.current = [];
   };
 
   const updateProjection = (map, dataset) => {
