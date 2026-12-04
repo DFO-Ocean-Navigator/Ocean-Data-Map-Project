@@ -170,7 +170,7 @@ export function polygonStyle(feature, projection) {
   }
 }
 
-export function lineStyle(feature, projection) {
+export function lineStringStyle(feature, projection) {
   const styles = [
     new Style({
       stroke: new Stroke({
@@ -203,6 +203,47 @@ export function pointStyle() {
       }),
     }),
   });
+}
+
+export function getFeatureStyle(feature, projection) {
+  if (feature.get("selected")) {
+    return getSelectedFeatureStyle(feature, projection);
+  }
+
+  switch (feature.get("class")) {
+    case "observation":
+      return observationStyle(feature);
+    case "user-added":
+    case "predefined":
+      switch (feature.getGeometry()?.getType()) {
+        case "Polygon":
+          return polygonStyle(feature, projection);
+        case "LineString":
+          return lineStringStyle(feature, projection);
+        case "Point":
+          return pointStyle();
+      }
+      break;
+    case "class4":
+      return class4Style(feature);
+  }
+}
+
+export function getSelectedFeatureStyle(feature, projection) {
+  const styles = [
+    new Style({
+      stroke: new Stroke({ color: "#0099ff", width: 4 }),
+      image: new Circle({
+        radius: 4,
+        fill: new Fill({ color: "#0099ff" }),
+        stroke: new Stroke({ color: "#ffffff", width: 1 }),
+      }),
+    }),
+  ];
+  const textStyle = featureTextStyle(feature, "#000", "#ffffff", projection);
+  if (textStyle && feature.get("type") !== "class4") styles.push(textStyle);
+
+  return styles;
 }
 
 export function drifterStyle(feature) {
@@ -304,7 +345,6 @@ export function featureTextStyle(
   let offsetY = 0;
 
   if (type === "LineString") {
-    // For LineString
     textBaseline = "bottom";
     offsetY = -8;
   } else if (type === "Polygon") {
@@ -351,26 +391,4 @@ export function quiverStyle(feature, res) {
       rotation: rotation,
     }),
   });
-}
-
-export function selectStyle(feat, res) {
-  const styles = [
-    new Style({
-      stroke: new Stroke({ color: "#0099ff", width: 4 }),
-      image: new Circle({
-        radius: 4,
-        fill: new Fill({ color: "#0099ff" }),
-        stroke: new Stroke({ color: "#ffffff", width: 1 }),
-      }),
-    }),
-  ];
-  const textStyle = featureTextStyle(
-    feat,
-    "#000",
-    "#ffffff",
-    props.mapSettings,
-  );
-  if (textStyle && feat.get("type") !== "class4") styles.push(textStyle);
-
-  return styles;
 }

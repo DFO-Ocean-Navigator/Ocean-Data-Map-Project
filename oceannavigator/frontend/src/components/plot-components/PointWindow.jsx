@@ -321,7 +321,7 @@ export default function PointWindow({
   let plotType = "";
   let plotQuery = {
     dataset: plotDataset.id,
-    names: feature.properties?.name,
+    names: feature.properties.name || [null],
     plotTitle: plotTitles[selected - 1],
   };
 
@@ -331,15 +331,11 @@ export default function PointWindow({
     ),
   );
 
-  const station = feature.geometry.coordinates.every(Array.isArray)
-    ? feature.geometry.coordinates
-    : [feature.geometry.coordinates];
-
   switch (selected) {
     case TabEnum.PROFILE:
       plotQuery = {
         ...plotQuery,
-        station: station,
+        station: feature.geometry.coordinates,
         showmap: showMap,
         unitSelection: plotDataset.unitSelection,
         time: plotDataset.time.id,
@@ -355,7 +351,7 @@ export default function PointWindow({
       let salId = variables.data.find((v) => /salin/i.test(v.value)).id;
       plotQuery = {
         ...plotQuery,
-        station: station,
+        station: feature.geometry.coordinates,
         showmap: showMap,
         unitSelection: plotDataset.unitSelection,
         time: plotDataset.time.id,
@@ -367,7 +363,7 @@ export default function PointWindow({
     case TabEnum.TS:
       plotQuery = {
         ...plotQuery,
-        station: station,
+        station: feature.geometry.coordinates,
         showmap: showMap,
         unitSelection: plotDataset.unitSelection,
         time: plotDataset.time.id,
@@ -377,7 +373,7 @@ export default function PointWindow({
     case TabEnum.SOUND:
       plotQuery = {
         ...plotQuery,
-        station: station,
+        station: feature.geometry.coordinates,
         showmap: showMap,
         unitSelection: plotDataset.unitSelection,
         time: plotDataset.time.id,
@@ -405,7 +401,7 @@ export default function PointWindow({
         variable_range: axisRange,
         showmap: showMap,
         unitSelection: plotDataset.unitSelection,
-        station: station,
+        station: feature.geometry.coordinates,
         depth: plotDataset.depth,
         starttime: plotDataset.starttime.id,
         endtime: plotDataset.time.id,

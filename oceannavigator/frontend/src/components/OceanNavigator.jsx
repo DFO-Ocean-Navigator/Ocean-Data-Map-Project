@@ -327,10 +327,7 @@ export default function OceanNavigator({}) {
     case "editFeatures":
       modalBodyContent = (
         <ModifyFeaturesWindow
-          selectedFeatureIds={selectedFeatureIds}
-          action={action}
-          updateUI={updateUI}
-          mapRef={mapRef}
+          handleClose={closeModal}
         />
       );
       modalTitle = t("Edit Map Features");

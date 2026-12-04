@@ -39,7 +39,7 @@ const Map = forwardRef(
     const popupElement = useRef(null);
     const hoverTimer = useRef();
 
-    const { updatePlotFeatures } = useContext(MapFeaturesContext);
+    const { addPlotFeatures } = useContext(MapFeaturesContext);
 
     useImperativeHandle(ref, () => map, [map]);
 
@@ -88,7 +88,7 @@ const Map = forwardRef(
         );
         let selected = select.getFeatures().getArray();
         if (selected.includes(feature)) {
-          updatePlotFeatures(selected, olMap);
+          addPlotFeatures(selected.map(s=>s.getId()), olMap);
         }
       });
 

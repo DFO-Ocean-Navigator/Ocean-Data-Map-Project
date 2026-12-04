@@ -1,12 +1,38 @@
 import { createContext, useCallback, useMemo, useState } from "react";
 import GeoJSON from "ol/format/GeoJSON";
+import { transform } from "ol/proj";
+import Point from "ol/geom/Point.js";
+import LineString from "ol/geom/LineString.js";
+import Polygon from "ol/geom/Polygon.js";
 
 import { MAP_DEFAULTS } from "../components/Defaults.js";
+import { getFeatureStyle } from "../components/Map/styles.js";
 
 export const MapInstancesContext = createContext(null);
 export const MapSettingsContext = createContext(null);
 export const MapToolsContext = createContext(null);
 export const MapFeaturesContext = createContext(null);
+
+function formatFeatureCoordinateArray(feature) {
+  let coordinates = feature.geometry.coordinates;
+
+  switch (feature.geometry.type) {
+    case "Point":
+      coordinates = coordinates.every(Array.isArray)
+        ? coordinates
+        : [coordinates];
+      break;
+    case "LineString":
+      coordinates = coordinates;
+      break;
+    case "Polygon":
+      coordinates = coordinates[0];
+      break;
+  }
+
+  feature.geometry.coordinates = coordinates;
+  return feature;
+}
 
 export function MapProvider({ children }) {
   const [map0, setMap0] = useState();
@@ -24,8 +50,6 @@ export function MapProvider({ children }) {
   const [obsDrawActive, setObsDrawActive] = useState(false);
   const [obsDrawType, setObsDrawType] = useState("Point");
 
-  const [mapFeatures, setMapFeatures] = useState([]);
-  const [selectedFeatures, setSelectedFeatures] = useState([]);
   const [plotFeatures, setPlotFeatures] = useState([]);
 
   const updateMapSettings = useCallback((key, value) => {
@@ -47,52 +71,174 @@ export function MapProvider({ children }) {
     [map0],
   );
 
-  const syncFeaturesFromMap = useCallback(
+  const getSelectInteraction = useCallback(
     (targetMap = map0) => {
-      const source = getFeatureSource(targetMap);
-      if (!source) return;
+      return targetMap
+        .getInteractions()
+        .getArray()
+        .find((interaction) => interaction.get("id") === "select-features");
+    },
+    [map0],
+  );
 
-      const rawFeatures = source.getFeatures();
-      const geoJson = new GeoJSON().writeFeaturesObject(rawFeatures, {
-        dataProjection: "EPSG:4326",
-        featureProjection: targetMap.getView().getProjection(),
+  const getUserFeatures = useCallback(
+    (featureId = null) => {
+      const source = getFeatureSource();
+      const select = getSelectInteraction();
+
+      const selected = select.getFeatures().getArray();
+      const selectedIds = selected.map((feature) => feature.getId());
+
+      let features = featureId
+        ? [source.getFeatureById(featureId)]
+        : source.getFeatures();
+
+      features = features.filter(
+        (feature) => feature.get("class") === "user-added",
+      );
+
+      features = features.map((feature) => {
+        if (selectedIds.includes(feature.getId())) {
+          feature.set("selected", true);
+        } else {
+          feature.set("selected", false);
+        }
+        return feature;
       });
 
-      setMapFeatures(geoJson.features);
+      features.sort((a, b) => a.getId().localeCompare(b.getId()));
+
+      let featureObject = new GeoJSON().writeFeaturesObject(features, {
+        dataProjection: "EPSG:4326",
+        featureProjection: mapSettings.projection,
+      });
+
+      featureObject.features.map((feature) =>
+        formatFeatureCoordinateArray(feature),
+      );
+
+      return featureObject.features;
     },
-    [map0, getFeatureSource],
+    [mapSettings.projection, getSelectInteraction, getFeatureSource],
+  );
+
+  const updateFeatureGeometry = useCallback(
+    (featureId, type, coordinates) => {
+      const source = getFeatureSource();
+      if (!source) return;
+
+      const transformed = coordinates.map((coord) => {
+        return transform(coord, "EPSG:4326", mapSettings.projection);
+      });
+
+      let geometry;
+      switch (type) {
+        case "Point":
+          geometry = new Point(transformed[0]);
+          break;
+        case "LineString":
+          geometry = new LineString(transformed);
+          break;
+        case "Polygon":
+          geometry = new Polygon([[...transformed, transformed[0]]]);
+          break;
+      }
+      const target = source.getFeatureById(featureId);
+      if (target) {
+        target.setGeometry(geometry);
+        target.setStyle(getFeatureStyle(target, mapSettings.projection));
+      }
+    },
+    [getFeatureSource, mapSettings.projection],
   );
 
   const updateFeatureProperties = useCallback(
     (featureId, newProps) => {
-      const source = getFeatureSource(map0);
+      const source = getFeatureSource();
       if (!source) return;
 
       const target = source.getFeatureById(featureId);
       if (target) {
         target.setProperties(newProps);
-        syncFeaturesFromMap(map0);
       }
     },
-    [map0, getFeatureSource, syncFeaturesFromMap],
+    [getFeatureSource],
   );
 
-  const updatePlotFeatures = useCallback(
-    (features, targetMap = map0) => {
-      if (!features || !targetMap) return;
+  const updateSelectedFeatures = useCallback(
+    (featureId, selectFeature) => {
+      const source = getFeatureSource();
+      const select = getSelectInteraction();
+      if (!source || !select) return;
+
+      const target = source.getFeatureById(featureId);
+      if (!target) {
+        console.warn("Feature not found in source:", featureId);
+        return;
+      }
+
+      const selectedCollection = select.getFeatures();
+      const currentSelected = selectedCollection.getArray();
+      const isPoint = target.getGeometry()?.getType() === "Point";
+
+      let nextSelected = [];
+
+      if (selectFeature) {
+        if (isPoint) {
+          nextSelected = currentSelected.filter(
+            (f) =>
+              f.getGeometry()?.getType() === "Point" && f.getId() !== featureId,
+          );
+          nextSelected.push(target);
+        } else {
+          nextSelected = [target];
+        }
+      } else {
+        nextSelected = currentSelected.filter((f) => f.getId() !== featureId);
+      }
+
+      source.getFeatures().forEach((f) => {
+        if (f.get("selected")) {
+          f.set("selected", false);
+          f.setStyle(undefined);
+        }
+      });
+
+      selectedCollection.clear();
+
+      nextSelected.forEach((feature) => {
+        feature.set("selected", true);
+        selectedCollection.push(feature);
+      });
+    },
+    [getFeatureSource, getSelectInteraction],
+  );
+
+  const addPlotFeatures = useCallback(
+    (featureIds, targetMap = map0) => {
+      const source = getFeatureSource(targetMap);
+      if (!featureIds || !source) return;
+
+      const features = featureIds.map((id) => source.getFeatureById(id));
 
       const featureObjects = new GeoJSON().writeFeaturesObject(features, {
         dataProjection: "EPSG:4326",
-        featureProjection: targetMap.getView().getProjection(),
+        featureProjection: mapSettings.projection,
       });
 
       let featureObject = featureObjects.features[0];
       if (features.length > 1) {
         const featureIds = featureObjects.features.map((f) => f.id).sort();
         featureObject.id = featureIds.join("-");
-        featureObject.geometry.coordinates = featureObjects.features.map((f) => f.geometry.coordinates);
-        featureObject.properties.name = featureObjects.features.map((f) => f.properties.name);
+        featureObject.geometry.coordinates = featureObjects.features.map(
+          (f) => f.geometry.coordinates,
+        );
+        featureObject.properties.name = featureObjects.features.map(
+          (f) => f.properties.name,
+        );
       }
+
+      featureObject = formatFeatureCoordinateArray(featureObject);
 
       setPlotFeatures((prevPlotFeatures = []) => {
         const existingIdx = prevPlotFeatures.findIndex(
@@ -112,7 +258,37 @@ export function MapProvider({ children }) {
         ];
       });
     },
-    [map0],
+    [map0, getFeatureSource, mapSettings.projection],
+  );
+
+  const addMapFeature = useCallback(
+    (featureObject) => {
+      const source = getFeatureSource();
+      if (!source) return;
+
+      const feature = new GeoJSON().readFeatures(featureObject)[0];
+
+      source.addFeature(feature);
+
+      requestAnimationFrame(() => {
+        updateSelectedFeatures(
+          feature.getId(),
+          featureObject.properties?.selected ?? false,
+        );
+      });
+    },
+    [getFeatureSource, updateSelectedFeatures, mapSettings.projection],
+  );
+
+  const removeMapFeature = useCallback(
+    (featureId) => {
+      const source = getFeatureSource();
+      if (!source) return;
+
+      const target = source.getFeatureById(featureId);
+      if (target) source.removeFeature(target);
+    },
+    [getFeatureSource],
   );
 
   const instancesValue = useMemo(
@@ -141,22 +317,26 @@ export function MapProvider({ children }) {
 
   const featuresValue = useMemo(
     () => ({
-      mapFeatures,
-      setMapFeatures,
       plotFeatures,
-      setPlotFeatures,
-      updatePlotFeatures,
-      selectedFeatures,
-      setSelectedFeatures,
+      updateFeatureGeometry,
       updateFeatureProperties,
-      syncFeaturesFromMap,
+      updateSelectedFeatures,
+      setPlotFeatures,
+      addPlotFeatures,
+      getUserFeatures,
+      addMapFeature,
+      removeMapFeature,
     }),
     [
-      mapFeatures,
       plotFeatures,
-      selectedFeatures,
+      updateFeatureGeometry,
       updateFeatureProperties,
-      syncFeaturesFromMap,
+      updateSelectedFeatures,
+      setPlotFeatures,
+      addPlotFeatures,
+      getUserFeatures,
+      addMapFeature,
+      removeMapFeature,
     ],
   );
 

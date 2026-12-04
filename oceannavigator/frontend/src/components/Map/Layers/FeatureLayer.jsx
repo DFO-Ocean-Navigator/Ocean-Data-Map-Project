@@ -3,8 +3,9 @@ import VectorLayer from "ol/layer/Vector.js";
 import VectorSource from "ol/source/Vector.js";
 import { bbox } from "ol/loadingstrategy";
 import GeoJSON from "ol/format/GeoJSON.js";
+import { v7 as uuidv7 } from "uuid";
 
-import * as featureStyle from "../styles";
+import { getFeatureStyle } from "../styles";
 
 export function createFeatureLayerSource() {
   return new VectorSource({
@@ -26,13 +27,14 @@ export function FeatureLayer({ source, map, projection }) {
 
     const layer = layerRef.current;
     layer.set("name", "feature-layer");
+    layer.setStyle((feature, _) => getFeatureStyle(feature, projection));
 
     map.addLayer(layer);
 
     return () => {
       map.removeLayer(layer);
     };
-  }, [map]);
+  }, [map, projection]);
 
   useEffect(() => {
     const layer = layerRef.current;
@@ -49,29 +51,16 @@ export function FeatureLayer({ source, map, projection }) {
 
   useEffect(() => {
     const layer = layerRef.current;
-    if (!layer) return;
+    if (!layer || !map || !source) return;
 
-    const layerStyle = (feature, res) => {
-      switch (feature.get("class")) {
-        case "observation":
-          return featureStyle.observationStyle(feature);
-        case "user-added":
-        case "predefined":
-          switch (feature.get("geometryType")) {
-            case "Polygon":
-              return featureStyle.polygonStyle(feature, projection);
-            case "LineString":
-              return featureStyle.lineStyle(feature, projection);
-            case "Point":
-              return featureStyle.pointStyle();
-          }
-          break;
-        case "class4":
-          return featureStyle.class4Style(feature);
+    source.getFeatures().forEach((f) => {
+      if (f.getId() === undefined) {
+        f.setId(f.get("id") ?? f.setId(uuidv7()));
       }
-    };
-    layer.setStyle(layerStyle);
-  }, [layerRef.current, projection]);
+    });
+
+    layer.setSource(source);
+  }, [map, source]);
 
   return null;
 }

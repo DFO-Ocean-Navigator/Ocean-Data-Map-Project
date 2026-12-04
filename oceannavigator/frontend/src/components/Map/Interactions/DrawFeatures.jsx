@@ -1,5 +1,6 @@
 import { useContext, useEffect, useRef } from "react";
 import Draw from "ol/interaction/Draw";
+import { v7 as uuidv7 } from "uuid";
 
 import { MapToolsContext } from "../../../contexts/MapContext";
 
@@ -19,8 +20,8 @@ export function DrawFeatures({ map, source }) {
     });
 
     drawRef.current.on("drawend", function (e) {
-      e.feature.setId("id" + Math.random().toString(16).slice(2));
-      e.feature.setProperties({ class:"user-added", geometryType: drawFeatureType });
+      e.feature.setId(uuidv7());
+      e.feature.setProperties({ class: "user-added", selected: false });
     });
 
     const hasDraw = map.getInteractions().getArray().includes(drawRef.current);

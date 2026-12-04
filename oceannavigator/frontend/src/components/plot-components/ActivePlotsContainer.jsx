@@ -46,12 +46,10 @@ const ActivePlotsContainer = ({
   };
 
   const createPlotComponent = (feature) => {
-    const props = feature.properties;
-
-    switch (props.class) {
+    switch (feature.properties.class) {
       case "user-added":
       case "predefined":
-        switch (props.geometryType) {
+        switch (feature.geometry.type) {
           case "Point":
             return (
               <PointWindow
@@ -101,7 +99,7 @@ const ActivePlotsContainer = ({
             );
         }
       case "observation":
-        switch (plot.geometryType) {
+        switch (feature.geometry.type) {
           case "Point":
             return (
               <PointWindow
@@ -114,7 +112,7 @@ const ActivePlotsContainer = ({
                 names={names}
               />
             );
-          case "Track":
+          case "LineString":
             return (
               <TrackWindow
                 dataset={dataset0}

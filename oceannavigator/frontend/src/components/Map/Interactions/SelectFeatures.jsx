@@ -1,8 +1,7 @@
 import { useEffect, useRef } from "react";
-import { Style, Circle, Stroke, Fill } from "ol/style";
 import Select from "ol/interaction/Select.js";
 
-import { featureTextStyle } from "../styles";
+import { getSelectedFeatureStyle } from "../styles";
 
 export function SelectFeatures({ map, projection }) {
   const selectRef = useRef(null);
@@ -10,62 +9,49 @@ export function SelectFeatures({ map, projection }) {
   useEffect(() => {
     if (!map) return;
 
-    if (!selectRef.current) {
-      selectRef.current = new Select({
-        style: function (feat, _) {
-          const styles = [
-            new Style({
-              stroke: new Stroke({ color: "#0099ff", width: 4 }),
-              image: new Circle({
-                radius: 4,
-                fill: new Fill({ color: "#0099ff" }),
-                stroke: new Stroke({ color: "#ffffff", width: 1 }),
-              }),
-            }),
-          ];
-          const textStyle = featureTextStyle(
-            feat,
-            "#000",
-            "#ffffff",
-            projection,
-          );
-          if (textStyle && feat.get("class") !== "class4")
-            styles.push(textStyle);
-
-          return styles;
-        },
-      });
-    }
-
-    const select = selectRef.current;
+    const select = new Select({
+      layers: (layer) => layer.get("name") === "feature-layer",
+      style: (feature, _) => getSelectedFeatureStyle(feature, projection),
+    });
     select.set("id", "select-features");
+    selectRef.current = select;
 
-    select.on("select", (e) => {
-      let selected = e.selected;
-      let features = select.getFeatures().getArray();
+    const selectedCollection = select.getFeatures();
+
+    const onSelect = (e) => {
+      const currentFeatures = selectedCollection.getArray();
+      let nextSelected = e.selected;
 
       if (
         e.selected.length === 0 ||
-        e.selected[0]?.get("geometryType") === "Point"
+        e.selected[0].getGeometry()?.getType() === "Point"
       ) {
-        selected = Array.from(new Set([...e.selected, ...features])).filter(
+        nextSelected = Array.from(
+          new Set([...e.selected, ...currentFeatures]),
+        ).filter(
           (feature) =>
-            feature.get("geometryType") === "Point" &&
-            feature.getId() !== e.deselected[0]?.getId(),
+            feature.getGeometry()?.getType() === "Point" &&
+            !e.deselected.some((d) => d.getId() === feature.getId()),
         );
       }
 
-      select?.getFeatures().clear();
+      [...currentFeatures, ...e.deselected].forEach((f) => {
+        f.set("selected", false);
+      });
 
-      for (let feature of selected) {
-        select.getFeatures().push(feature);
-      }
-    });
+      selectedCollection.clear();
 
-    const hasSelect = map.getInteractions().getArray().includes(select);
-    if (!hasSelect) map.addInteraction(select);
+      nextSelected.forEach((feature) => {
+        feature.set("selected", true);
+        selectedCollection.push(feature);
+      });
+    };
+
+    select.on("select", onSelect);
+    map.addInteraction(select);
 
     return () => {
+      select.un("select", onSelect);
       map.removeInteraction(select);
     };
   }, [map, projection]);
