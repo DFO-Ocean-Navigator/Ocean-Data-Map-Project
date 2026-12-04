@@ -18,10 +18,11 @@ import Tooltip from "react-bootstrap/Tooltip";
 import Fade from "react-bootstrap/Fade";
 import { useTranslation } from "react-i18next";
 
-import { MapToolsContext } from "../contexts/MapContext";
+import { MapToolsContext, MapFeaturesContext } from "../contexts/MapContext";
 
 export default function MapTools({ uiSettings, updateUI, action, show }) {
   const { setDrawActive } = useContext(MapToolsContext);
+  const { addPlotFeatures } = useContext(MapFeaturesContext);
   const { t } = useTranslation();
 
   const handleDrawing = () => {
@@ -31,14 +32,14 @@ export default function MapTools({ uiSettings, updateUI, action, show }) {
         showDrawingTools: true,
         showObservationTools: false,
       });
-      setDrawActive(true)
+      setDrawActive(true);
     } else {
       updateUI({
         showAnnotationTools: false,
         showDrawingTools: false,
         showObservationTools: false,
       });
-       setDrawActive(false)
+      setDrawActive(false);
     }
   };
 
@@ -135,7 +136,7 @@ export default function MapTools({ uiSettings, updateUI, action, show }) {
           <Button
             key="plot-button"
             className="tool-button"
-            onClick={() => action("plot")}
+            onClick={() => addPlotFeatures()}
           >
             <FontAwesomeIcon icon={faChartLine} />
           </Button>

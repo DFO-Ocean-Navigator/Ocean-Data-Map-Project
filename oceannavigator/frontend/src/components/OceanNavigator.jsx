@@ -8,7 +8,6 @@ import { useTranslation } from "react-i18next";
 
 import { DATASET_DEFAULTS, MAP_DEFAULTS } from "./Defaults.js";
 import MapContainer from "./Map/MapContainer.jsx";
-import { getPlotData } from "./Map/featureUtils.js";
 import MapInputs from "./MapInputs.jsx";
 import MapTools from "./MapTools.jsx";
 import ScaleViewer from "./ScaleViewer.jsx";

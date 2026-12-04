@@ -4,13 +4,16 @@ import { faRotateLeft } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useTranslation } from "react-i18next";
 
-import { removeLastFeature, removeFeature } from "./Map/featuresUtils";
-import { MapInstancesContext, MapToolsContext } from "../contexts/MapContext";
+import {
+  MapToolsContext,
+  MapFeaturesContext,
+} from "../contexts/MapContext";
 
 export default function DrawingTools(props) {
-  const { map0 } = useContext(MapInstancesContext);
   const { setDrawActive, drawFeatureType, setDrawFeatureType } =
     useContext(MapToolsContext);
+  const { removeMapFeature, removeLastUserFeature } =
+    useContext(MapFeaturesContext);
   const { t } = useTranslation();
 
   const radios = [
@@ -25,11 +28,11 @@ export default function DrawingTools(props) {
   };
 
   const handleClear = () => {
-    removeFeature(map0)
+    removeMapFeature();
   };
 
   const handleUndo = () => {
-    removeLastFeature(map0)
+    removeLastUserFeature();
   };
 
   const handleClose = () => {

@@ -215,11 +215,11 @@ export function MapProvider({ children }) {
   );
 
   const addPlotFeatures = useCallback(
-    (featureIds, targetMap = map0) => {
-      const source = getFeatureSource(targetMap);
-      if (!featureIds || !source) return;
+    (targetMap = map0) => {
+      const select = getSelectInteraction(targetMap);
+      if (!select) return;
 
-      const features = featureIds.map((id) => source.getFeatureById(id));
+      const features = select.getFeatures().getArray();
 
       const featureObjects = new GeoJSON().writeFeaturesObject(features, {
         dataProjection: "EPSG:4326",
@@ -258,7 +258,7 @@ export function MapProvider({ children }) {
         ];
       });
     },
-    [map0, getFeatureSource, mapSettings.projection],
+    [map0, getSelectInteraction, mapSettings.projection],
   );
 
   const addMapFeature = useCallback(
@@ -281,15 +281,32 @@ export function MapProvider({ children }) {
   );
 
   const removeMapFeature = useCallback(
-    (featureId) => {
+    (featureId = null) => {
       const source = getFeatureSource();
       if (!source) return;
 
-      const target = source.getFeatureById(featureId);
-      if (target) source.removeFeature(target);
+      if (featureId) {
+        const target = source.getFeatureById(featureId);
+        if (target) source.removeFeature(target);
+      } else {
+        const features = source.getFeatures();
+        if (features) source.removeFeatures(features);
+      }
     },
     [getFeatureSource],
   );
+
+  const removeLastUserFeature = useCallback(() => {
+    const source = getFeatureSource();
+    if (!source) return;
+
+    let features = source
+      .getFeatures()
+      .filter((feature) => feature.get("class") === "user-added");
+    if (features.length > 0) {
+      source.removeFeatures([features[features.length - 1]]);
+    }
+  }, [getFeatureSource]);
 
   const instancesValue = useMemo(
     () => ({ map0, setMap0, map1, setMap1 }),
@@ -326,6 +343,7 @@ export function MapProvider({ children }) {
       getUserFeatures,
       addMapFeature,
       removeMapFeature,
+      removeLastUserFeature,
     }),
     [
       plotFeatures,
@@ -337,6 +355,7 @@ export function MapProvider({ children }) {
       getUserFeatures,
       addMapFeature,
       removeMapFeature,
+      removeLastUserFeature,
     ],
   );
 

@@ -64,6 +64,7 @@ export default function ModifyFeaturesWindow({ handleClose }) {
           properties: {
             class: "user-added",
             selected: true,
+            name: ""
           },
           id: `${selectedFeature.id}-${index}`,
         };
@@ -109,6 +110,7 @@ export default function ModifyFeaturesWindow({ handleClose }) {
       properties: {
         class: "user-added",
         selected: true,
+        name: "",
       },
       id: `${selectedFeatureIds[0]}-combined`,
     };
@@ -242,7 +244,7 @@ export default function ModifyFeaturesWindow({ handleClose }) {
           <Button
             disabled={selectedFeatureIds.length < 1}
             onClick={() => {
-              addPlotFeatures(selectedFeatureIds);
+              addPlotFeatures();
               handleClose();
             }}
           >

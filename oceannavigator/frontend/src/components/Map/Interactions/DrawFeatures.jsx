@@ -21,7 +21,7 @@ export function DrawFeatures({ map, source }) {
 
     drawRef.current.on("drawend", function (e) {
       e.feature.setId(uuidv7());
-      e.feature.setProperties({ class: "user-added", selected: false });
+      e.feature.setProperties({ class: "user-added", selected: false, name: ""});
     });
 
     const hasDraw = map.getInteractions().getArray().includes(drawRef.current);
