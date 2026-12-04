@@ -5,17 +5,19 @@ import { useTranslation } from "react-i18next";
 
 export default function AnnotationTextWindow(props) {
   const [inputText, setInputText] = useState("");
-  const [distanceMode, setDistanceMode] = useState(false);
-  const [areaMode, setAreaMode] = useState(false);
+  const [mode, setMode] = useState("point"); // "point", "distance", or "area"
 
   const { t, i18n } = useTranslation();
 
   const onSubmit = () => {
     const text = inputText.trim();
-    distanceMode
-      ? props.mapRef.current.startDistanceDraw(text)
-      : props.mapRef.current.addAnnotationLabel(text);
-    if(areaMode)props.mapRef.current.startAreaDraw(text);
+    if (mode === "distance") {
+      props.mapRef.current.startDistanceDraw(text);
+    } else if (mode === "area") {
+      props.mapRef.current.startAreaDraw(text);
+    } else {
+      props.mapRef.current.addAnnotationLabel(text);
+    }
     props.updateUI({ modalType: "", showModal: false });
   };
 
@@ -27,24 +29,54 @@ export default function AnnotationTextWindow(props) {
     props.mapRef.current.clearAnnotationLabels();
   };
 
-  useEffect(() => {
-    if (!distanceMode) props.mapRef.current.stopFeatureDraw();
-  }, [distanceMode]);
-
   return (
     <div className="annotation-text-window">
-      <Form.Label>Annotation Text</Form.Label>
-      <Form.Control
-        type="text"
-        value={inputText}
-        onChange={(e) => setInputText(e.target.value)}
-        placeholder="Enter annotation text..."
-        autoFocus
-      />
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(4, minmax(0, 1fr))",
+          alignItems: "center",
+          textAlign: "center",
+          marginBottom: "1rem",
+        }}
+      >
+        <span />
+        {["Point Label", "Measure Distance", "Measure Area"].map((type) => (
+          <span key={type}>{t(type[0].toUpperCase() + type.slice(1))}</span>
+        ))}
+
+        <span style={{ textAlign: "left" }}>Type :</span>
+        {["point", "distance", "area"].map((type) => (
+          <div key={type}>
+            <Form.Check.Input
+              type="radio"
+              name="annotation-type"
+              aria-label={type}
+              checked={mode === type}
+              onChange={() => setMode(type)}
+              style={{ float: "none", margin: 0 }}
+            />
+          </div>
+        ))}
+      </div>
+
+      <div className="d-flex align-items-center mt-3">
+        <Form.Label className="mb-0 me-2 text-nowrap">
+          Annotation Text :
+        </Form.Label>
+        <Form.Control
+          type="text"
+          value={inputText}
+          onChange={(e) => setInputText(e.target.value)}
+          placeholder="Enter annotation text..."
+          autoFocus
+        />
+      </div>
+
       <div className="controls mt-3">
         <Button
           onClick={onSubmit}
-          disabled={!distanceMode && !areaMode && !inputText.trim()}
+          disabled={mode === "point" && !inputText.trim()}
           variant="primary"
           className="me-2"
         >
@@ -52,20 +84,6 @@ export default function AnnotationTextWindow(props) {
         </Button>
         <Button onClick={onUndo} variant="secondary" className="me-2">
           {t("Undo")}
-        </Button>
-        <Button
-          onClick={() => setDistanceMode(!distanceMode)}
-          variant={distanceMode ? "primary" : "secondary"}
-          className="me-2"
-        >
-          {distanceMode ? t("Distance") : t("Point")}
-        </Button>
-        <Button
-          onClick={() => setAreaMode(!areaMode)}
-          variant= "secondary"
-          className="me-2"
-        >
-          {t("Area")}
         </Button>
         <Button onClick={onClear} variant="outline-danger">
           {t("Clear")}

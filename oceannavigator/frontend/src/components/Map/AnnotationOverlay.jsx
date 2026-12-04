@@ -8,19 +8,19 @@ export class AnnotationOverlay extends Overlay {
     type = "point",
     feature = null,
     projection = null,
-    distanceLine = null,
+    lineDistance = null,
     polygonArea = null,
     id = null,
     linkedOverlay = null,
     removeFeatures = null,
   }) {
-    if (type === "distance" && feature) {
+    if (type === "lineString" && feature) {
       position = feature.getGeometry().getCoordinateAt(0.5);
       const meters = createPlotData([feature], projection).distance;
-      distanceLine = `Distance: ${(meters / 1000).toFixed(2)} km`;
+      lineDistance = `Distance: ${(meters / 1000).toFixed(2)} km`;
     }
 
-    if (type === "area" && feature) {
+    if (type === "Polygon" && feature) {
       position = feature.getGeometry().getInteriorPoint().getCoordinates();
       const area = createPlotData([feature], projection).area;
       polygonArea = `Area: ${area} km²`;
@@ -31,8 +31,8 @@ export class AnnotationOverlay extends Overlay {
       <div class="annotation-box">
         <button class="annotation-close">×</button>
         <div class="annotation-text">${text}</div>
-         ${type === "distance" ? `<div class="annotation-text">${distanceLine}</div>` : ""}
-         ${type === "area" ? `<div class="annotation-text">${polygonArea}</div>` : ""}
+         ${type === "lineString" ? `<div class="annotation-text">${lineDistance}</div>` : ""}
+         ${type === "Polygon" ? `<div class="annotation-text">${polygonArea}</div>` : ""}
         <div class="annotation-arrow arrow-0"></div>
       </div>
     `;
@@ -49,7 +49,7 @@ export class AnnotationOverlay extends Overlay {
     this.text = text;
     this.linkedOverlay = linkedOverlay;
     this.arrowDirection = 0;
-    this.distanceLine = distanceLine;
+    this.lineDistance = lineDistance;
     this.polygonArea = polygonArea;
     this.removeFeatures = removeFeatures;
     this.type = type;
@@ -142,7 +142,7 @@ export class AnnotationOverlay extends Overlay {
       type: this.type,
       text: this.text,
       position: this.getPosition(),
-      distanceLine: this.distanceLine,
+      lineDistance: this.lineDistance,
       polygonArea: this.polygonArea,
       id: this.getId(),
       linkedOverlay: this,
