@@ -19,22 +19,22 @@ const DRIFTER_COLORS = [
 ];
 
 // CHS S111 standard arrows for quiver layer
-import I0 from "../../images/s111/I0.svg";
-import I1 from "../../images/s111/I1.svg";
-import I2 from "../../images/s111/I2.svg";
-import I3 from "../../images/s111/I3.svg";
-import I4 from "../../images/s111/I4.svg";
-import I5 from "../../images/s111/I5.svg";
-import I6 from "../../images/s111/I6.svg";
-import I7 from "../../images/s111/I7.svg";
-import I8 from "../../images/s111/I8.svg";
-import I9 from "../../images/s111/I9.svg";
+import I0 from "../images/s111/I0.svg";
+import I1 from "../images/s111/I1.svg";
+import I2 from "../images/s111/I2.svg";
+import I3 from "../images/s111/I3.svg";
+import I4 from "../images/s111/I4.svg";
+import I5 from "../images/s111/I5.svg";
+import I6 from "../images/s111/I6.svg";
+import I7 from "../images/s111/I7.svg";
+import I8 from "../images/s111/I8.svg";
+import I9 from "../images/s111/I9.svg";
 
 const QUIVER_IMAGES = [I0, I1, I2, I3, I4, I5, I6, I7, I8, I9];
 
 var drifter_color = {};
 
-export function observationStyle(feature) {
+function observationStyle(feature) {
   if (feature.getGeometry() instanceof LineString) {
     let color = OBS_COLORS[feature.get("type")];
 
@@ -126,127 +126,7 @@ export function observationStyle(feature) {
   return new Style({ image: image });
 }
 
-export function polygonStyle(feature, projection) {
-  if (feature.get("key")) {
-    const styles = [
-      new Style({
-        stroke: new Stroke({
-          color: "#ffffff",
-          width: 5,
-        }),
-        fill: new Fill({
-          color: "transparent",
-        }),
-      }),
-      new Style({
-        stroke: new Stroke({
-          color: "#ff0000",
-          width: 3,
-        }),
-      }),
-    ];
-
-    const textStyle = featureTextStyle(feature, "#000", "#ffffff", projection);
-    if (textStyle) styles.push(textStyle);
-    return styles;
-  } else {
-    const styles = [
-      new Style({
-        stroke: new Stroke({
-          color: "#ffffff",
-          width: 5,
-        }),
-      }),
-      new Style({
-        stroke: new Stroke({
-          color: "#ff0000",
-          width: 3,
-        }),
-      }),
-    ];
-    const textStyle = featureTextStyle(feature, "#000", "#ffffff", projection);
-    if (textStyle) styles.push(textStyle);
-    return styles;
-  }
-}
-
-export function lineStringStyle(feature, projection) {
-  const styles = [
-    new Style({
-      stroke: new Stroke({
-        color: "#ffffff",
-        width: 5,
-      }),
-    }),
-    new Style({
-      stroke: new Stroke({
-        color: "#ff0000",
-        width: 3,
-      }),
-    }),
-  ];
-  const textStyle = featureTextStyle(feature, "#000", "#ffffff", projection);
-  if (textStyle) styles.push(textStyle);
-  return styles;
-}
-
-export function pointStyle() {
-  return new Style({
-    image: new Circle({
-      radius: 4,
-      fill: new Fill({
-        color: "#ff0000",
-      }),
-      stroke: new Stroke({
-        color: "#ffffff",
-        width: 2,
-      }),
-    }),
-  });
-}
-
-export function getFeatureStyle(feature, projection) {
-  if (feature.get("selected")) {
-    return getSelectedFeatureStyle(feature, projection);
-  }
-
-  switch (feature.get("class")) {
-    case "observation":
-      return observationStyle(feature);
-    case "user-added":
-    case "predefined":
-      switch (feature.getGeometry()?.getType()) {
-        case "Polygon":
-          return polygonStyle(feature, projection);
-        case "LineString":
-          return lineStringStyle(feature, projection);
-        case "Point":
-          return pointStyle();
-      }
-      break;
-    case "class4":
-      return class4Style(feature);
-  }
-}
-
-export function getSelectedFeatureStyle(feature, projection) {
-  const styles = [
-    new Style({
-      stroke: new Stroke({ color: "#0099ff", width: 4 }),
-      image: new Circle({
-        radius: 4,
-        fill: new Fill({ color: "#0099ff" }),
-        stroke: new Stroke({ color: "#ffffff", width: 1 }),
-      }),
-    }),
-  ];
-  const textStyle = featureTextStyle(feature, "#000", "#ffffff", projection);
-  if (textStyle && feature.get("type") !== "class4") styles.push(textStyle);
-
-  return styles;
-}
-
-export function drifterStyle(feature) {
+function drifterStyle(feature) {
   const start = feature.getGeometry().getCoordinateAt(0);
   const end = feature.getGeometry().getCoordinateAt(1);
   let endImage;
@@ -313,7 +193,7 @@ export function drifterStyle(feature) {
   return styles;
 }
 
-export function class4Style(feature) {
+function class4Style(feature) {
   const red = Math.min(255, 255 * (feature.get("error_norm") / 0.5));
   const green = Math.min(255, (255 * (1 - feature.get("error_norm"))) / 0.5);
 
@@ -331,23 +211,144 @@ export function class4Style(feature) {
   });
 }
 
+function polygonStyle(feature, projection) {
+  if (feature.get("key")) {
+    const styles = [
+      new Style({
+        stroke: new Stroke({
+          color: "#ffffff",
+          width: 5,
+        }),
+        fill: new Fill({
+          color: "transparent",
+        }),
+      }),
+      new Style({
+        stroke: new Stroke({
+          color: "#ff0000",
+          width: 3,
+        }),
+      }),
+    ];
+
+    const textStyle = featureTextStyle(feature, "#000", "#ffffff", projection);
+    if (textStyle) styles.push(textStyle);
+    return styles;
+  } else {
+    const styles = [
+      new Style({
+        stroke: new Stroke({
+          color: "#ffffff",
+          width: 5,
+        }),
+      }),
+      new Style({
+        stroke: new Stroke({
+          color: "#ff0000",
+          width: 3,
+        }),
+      }),
+    ];
+    const textStyle = featureTextStyle(feature, "#000", "#ffffff", projection);
+    if (textStyle) styles.push(textStyle);
+    return styles;
+  }
+}
+
+function lineStringStyle(feature, projection) {
+  const styles = [
+    new Style({
+      stroke: new Stroke({
+        color: "#ffffff",
+        width: 5,
+      }),
+    }),
+    new Style({
+      stroke: new Stroke({
+        color: "#ff0000",
+        width: 3,
+      }),
+    }),
+  ];
+  const textStyle = featureTextStyle(feature, "#000", "#ffffff", projection);
+  if (textStyle) styles.push(textStyle);
+  return styles;
+}
+
+function pointStyle() {
+  return new Style({
+    image: new Circle({
+      radius: 4,
+      fill: new Fill({
+        color: "#ff0000",
+      }),
+      stroke: new Stroke({
+        color: "#ffffff",
+        width: 2,
+      }),
+    }),
+  });
+}
+
+export function getFeatureStyle(feature, projection) {
+  if (feature.get("selected")) {
+    return getSelectedFeatureStyle(feature, projection);
+  }
+
+  switch (feature.get("class")) {
+    case "observation":
+      return observationStyle(feature);
+    case "user-added":
+    case "predefined":
+      switch (feature.getGeometry()?.getType()) {
+        case "Polygon":
+          return polygonStyle(feature, projection);
+        case "LineString":
+          return lineStringStyle(feature, projection);
+        case "Point":
+          return pointStyle();
+      }
+      break;
+    case "class4":
+      return class4Style(feature);
+  }
+}
+
+export function getSelectedFeatureStyle(feature, projection) {
+  const styles = [
+    new Style({
+      stroke: new Stroke({ color: "#0099ff", width: 4 }),
+      image: new Circle({
+        radius: 4,
+        fill: new Fill({ color: "#0099ff" }),
+        stroke: new Stroke({ color: "#ffffff", width: 1 }),
+      }),
+    }),
+  ];
+  const textStyle = featureTextStyle(feature, "#000", "#ffffff", projection);
+  if (textStyle && feature.get("type") !== "class4") styles.push(textStyle);
+
+  return styles;
+}
+
 export function featureTextStyle(
   feature,
   textColor = "#000",
   strokeColor = "#ffffff",
   projection = null,
 ) {
-  if (!feature.get("name")) return null;
+  const geometryType = feature.getGeometry()?.getType();
 
-  const type = feature.get("type");
+  if (!feature.get("name") || geometryType === "Point") return null;
+
   let geometry = undefined;
   let textBaseline = "middle";
   let offsetY = 0;
 
-  if (type === "LineString") {
+  if (geometryType === "LineString") {
     textBaseline = "bottom";
     offsetY = -8;
-  } else if (type === "Polygon") {
+  } else if (geometryType === "Polygon") {
     if (!feature.get("centroid")) {
       let centroid = feature.getGeometry().getInteriorPoint().getCoordinates();
       feature.set("centroid", toLonLat(centroid).slice(0, 2));
@@ -391,4 +392,76 @@ export function quiverStyle(feature, res) {
       rotation: rotation,
     }),
   });
+}
+
+export const generatePlotTitle = (feature) => {
+  const featureClass = feature.properties.class;
+  let name = feature.properties.name;
+  const coordinates = feature.geometry.coordinates;
+  const geometryType = feature.geometry.type;
+
+  let title;
+  switch (featureClass) {
+    case "observation":
+      title = id ? `${type} - ${id}` : type;
+      break;
+    case "class4":
+      title = id ? `Class4 - ${id.trim()}` : "Class4";
+      break;
+    case "predefined":
+      title = name;
+      break;
+    case "user-added":
+      if (geometryType === "Point") {
+        if (coordinates.every(Array.isArray)) {
+          if (!Array.isArray(name)) name = [name];
+          title = coordinates.map((coord, index) =>
+            name[index]
+              ? name[index]
+              : `(${coord[0].toFixed(4)}, ${coord[1].toFixed(4)})`,
+          );
+          title = title.join(", ");
+        } else {
+          title = name
+            ? name
+            : `(${coordinates[0].toFixed(4)}, ${coordinates[1].toFixed(4)})`;
+        }
+        title = "Point: " + title;
+      } else if (geometryType === "LineString") {
+        title = `Line -  ${
+          name && name[0] !== undefined
+            ? name
+            : coordinates.length + " Vertices"
+        }`;
+      } else if (geometryType === "Polygon") {
+        title = `Area -  ${
+          name && name[0] !== undefined
+            ? name
+            : coordinates.length + " Vertices"
+        }`;
+      }
+  }
+
+  return title;
+};
+
+export function formatFeatureCoordinateArray(feature) {
+  let coordinates = feature.geometry.coordinates;
+
+  switch (feature.geometry.type) {
+    case "Point":
+      coordinates = coordinates.every(Array.isArray)
+        ? coordinates
+        : [coordinates];
+      break;
+    case "LineString":
+      coordinates = coordinates;
+      break;
+    case "Polygon":
+      coordinates = coordinates[0];
+      break;
+  }
+
+  feature.geometry.coordinates = coordinates;
+  return feature;
 }

@@ -3,7 +3,7 @@ import { Style, Circle, Stroke, Fill } from "ol/style";
 import Select from "ol/interaction/Select.js";
 import { pointerMove } from "ol/events/condition";
 
-import { featureTextStyle } from "../styles";
+import { featureTextStyle } from "../../../utils/featureUtils";
 
 export function HoverSelect({ map, source, projection }) {
   const hoverSelectRef = useRef(null);

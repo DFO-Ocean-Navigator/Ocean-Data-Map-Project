@@ -3,7 +3,7 @@ import Button from "react-bootstrap/Button";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faXmark, faExpand } from "@fortawesome/free-solid-svg-icons";
 
-import { generatePlotTitle } from "../Map/featureUtils.js";
+import { generatePlotTitle } from "../../utils/featureUtils.js";
 import { MapFeaturesContext } from "../../contexts/MapContext";
 
 const MinimizedPlotBar = ({}) => {

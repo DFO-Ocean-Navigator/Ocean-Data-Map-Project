@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import Select from "ol/interaction/Select.js";
 
-import { getSelectedFeatureStyle } from "../styles";
+import { getSelectedFeatureStyle } from "../../../utils/featureUtils";
 
 export function SelectFeatures({ map, projection }) {
   const selectRef = useRef(null);

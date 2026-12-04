@@ -5,7 +5,7 @@ import { bbox } from "ol/loadingstrategy";
 import GeoJSON from "ol/format/GeoJSON.js";
 import { v7 as uuidv7 } from "uuid";
 
-import { getFeatureStyle } from "../styles";
+import { getFeatureStyle } from "../../../utils/featureUtils";
 
 export function createFeatureLayerSource() {
   return new VectorSource({

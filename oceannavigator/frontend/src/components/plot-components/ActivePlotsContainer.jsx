@@ -9,7 +9,7 @@ import LineWindow from "./LineWindow.jsx";
 import AreaWindow from "./AreaWindow.jsx";
 import TrackWindow from "./TrackWindow.jsx";
 import Class4Window from "./Class4Window.jsx";
-import { generatePlotTitle } from "../Map/featureUtils.js";
+import { generatePlotTitle } from "../../utils/featureUtils.js";
 import { MapFeaturesContext } from "../../contexts/MapContext";
 
 const ActivePlotsContainer = ({

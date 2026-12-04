@@ -6,33 +6,15 @@ import LineString from "ol/geom/LineString.js";
 import Polygon from "ol/geom/Polygon.js";
 
 import { MAP_DEFAULTS } from "../components/Defaults.js";
-import { getFeatureStyle } from "../components/Map/styles.js";
+import {
+  formatFeatureCoordinateArray,
+  getFeatureStyle,
+} from "../utils/featureUtils";
 
 export const MapInstancesContext = createContext(null);
 export const MapSettingsContext = createContext(null);
 export const MapToolsContext = createContext(null);
 export const MapFeaturesContext = createContext(null);
-
-function formatFeatureCoordinateArray(feature) {
-  let coordinates = feature.geometry.coordinates;
-
-  switch (feature.geometry.type) {
-    case "Point":
-      coordinates = coordinates.every(Array.isArray)
-        ? coordinates
-        : [coordinates];
-      break;
-    case "LineString":
-      coordinates = coordinates;
-      break;
-    case "Polygon":
-      coordinates = coordinates[0];
-      break;
-  }
-
-  feature.geometry.coordinates = coordinates;
-  return feature;
-}
 
 export function MapProvider({ children }) {
   const [map0, setMap0] = useState();
