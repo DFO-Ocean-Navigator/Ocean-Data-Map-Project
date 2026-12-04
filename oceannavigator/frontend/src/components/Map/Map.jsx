@@ -1195,9 +1195,11 @@ const Map = forwardRef((props, ref) => {
 
     setAnnotationOverlays([]);
     if (distanceDrawing.current || areaDrawing.current) stopFeatureDraw();
-    featureVectorSource
-      .removeFeatures()
-      .filter((feature) => feature.get("class") === "annotation");
+    featureVectorSource.removeFeatures(
+      featureVectorSource
+        .getFeatures()
+        .filter((feature) => feature.get("class") === "annotation"),
+    );
   };
 
   const updateProjection = (map, dataset) => {
