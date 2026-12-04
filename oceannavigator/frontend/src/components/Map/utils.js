@@ -23,7 +23,7 @@ import DoubleClickZoom from "ol/interaction/DoubleClickZoom.js";
 import Graticule from "ol/layer/Graticule.js";
 import Draw from "ol/interaction/Draw.js";
 import DragBox from "ol/interaction/DragBox.js";
-import { getDistance } from "ol/sphere";
+import { getDistance, getArea } from "ol/sphere";
 import * as olcondition from "ol/events/condition";
 import * as olgeom from "ol/geom";
 import * as olProj from "ol/proj";
@@ -384,6 +384,15 @@ export const createFeatureVectorLayer = (source, mapSettings) => {
             break;
         }
         return new Style({ image: image });
+      } else if (feat.get("class") == "annotation") {
+        return [
+          new Style({
+            stroke: new Stroke({ color: "#000000", width: 5 }),
+          }),
+          new Style({
+            stroke: new Stroke({ color: "#ffffff", width: 3 }),
+          }),
+        ];
       } else {
         switch (feat.get("type")) {
           case "Polygon":
@@ -707,7 +716,7 @@ const getLineDistance = (line) => {
 };
 
 export const createPlotData = (selected, projection) => {
-  let title, type, observation, distance;
+  let title, type, observation, distance,area;
   let id = selected[0].getId();
   let name = selected.map((f) => f.get("name"));
   let coordinates = selected.map((feature) =>
@@ -757,6 +766,7 @@ export const createPlotData = (selected, projection) => {
       title = `Area -  ${
         name && name[0] !== undefined ? name : coordinates.length + " Vertices"
       }`;
+      area = (getArea(selected[0].getGeometry(), { projection }) / 1_000_000).toFixed(2);
     }
   }
 
@@ -768,6 +778,7 @@ export const createPlotData = (selected, projection) => {
     title: title,
     name: name,
     distance,
+    area,
     active: true,
   };
 };
