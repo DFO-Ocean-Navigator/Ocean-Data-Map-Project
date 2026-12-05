@@ -1,5 +1,4 @@
-import React, { useEffect, useContext, useMemo } from "react";
-
+import React, { useEffect, useContext, useMemo, useState } from "react";
 import View from "ol/View.js";
 import proj4 from "proj4";
 import { register } from "ol/proj/proj4.js";
@@ -21,6 +20,7 @@ import {
   createObsDrawLayerSource,
   ObsDrawLayer,
 } from "./Layers/ObsDrawLayer.jsx";
+import { GraticuleLayer } from "./Layers/GraticuleLayer.jsx";
 import QuiverLayer from "./Layers/QuiverLayer.jsx";
 import { DrawFeatures } from "./Interactions/DrawFeatures.jsx";
 import { DrawObs } from "./Interactions/DrawObs.jsx";
@@ -50,9 +50,9 @@ const MIN_ZOOM = {
 };
 
 const MAX_ZOOM = {
-  "EPSG:3857": 16,
-  "EPSG:32661": 5,
-  "EPSG:3031": 5,
+  "EPSG:3857": 12,
+  "EPSG:32661": 8,
+  "EPSG:3031": 8,
 };
 
 const MAP_EXTENT = {
@@ -77,6 +77,9 @@ proj4.defs(
 );
 register(proj4);
 
+const proj3857 = getProjection("EPSG:3857");
+proj3857.setWorldExtent([-180.0, -85.05112878, 180.0, 85.05112878]);
+
 var proj32661 = getProjection("EPSG:32661");
 proj32661.setWorldExtent([-180.0, 0.0, 180.0, 90.0]);
 proj32661.setExtent(MAP_EXTENT["EPSG:32661"]);
@@ -95,18 +98,67 @@ export default function MapContainer({
   const { map0, setMap0, map1, setMap1 } = useContext(MapInstancesContext);
   const { mapSettings } = useContext(MapSettingsContext);
 
-  const view = new View({
-    center: transform(
-      DEF_CENTER[mapSettings.projection],
-      "EPSG:4326",
-      mapSettings.projection,
-    ),
-    projection: mapSettings.projection,
-    zoom: DEF_ZOOM[mapSettings.projection],
-    minZoom: MIN_ZOOM[mapSettings.projection],
-    maxZoom: MAX_ZOOM[mapSettings.projection],
-    extent: MAP_EXTENT[mapSettings.projection],
-  });
+  const [view, setView] = useState(
+    () =>
+      new View({
+        center: transform(
+          DEF_CENTER[mapSettings.projection],
+          "EPSG:4326",
+          mapSettings.projection,
+        ),
+        projection: mapSettings.projection,
+        zoom: DEF_ZOOM[mapSettings.projection],
+        minZoom: MIN_ZOOM[mapSettings.projection],
+        maxZoom: MAX_ZOOM[mapSettings.projection],
+        extent: MAP_EXTENT[mapSettings.projection],
+      }),
+  );
+
+  useEffect(() => {
+    const currentProj = view.getProjection();
+    const newProjCode = mapSettings.projection;
+
+    if (currentProj.getCode() === newProjCode) return;
+
+    const newProj = getProjection(newProjCode);
+
+    const newCenter = transform(DEF_CENTER[newProjCode], "EPSG:4326", newProj);
+
+    let newZoom = DEF_ZOOM[newProjCode];
+    if (newProjCode == "EPSG:3857") {
+      newZoom = view.getZoom() + 1;
+    } else {
+      newZoom = view.getZoom() - 1;
+      if (newZoom < MIN_ZOOM[newProjCode]) newZoom = MIN_ZOOM[newProjCode];
+      if (newZoom > MAX_ZOOM[newProjCode]) newZoom = MAX_ZOOM[newProjCode];
+    }
+
+    if (map0) {
+      const featureSource = map0
+        .getLayers()
+        .getArray()
+        .find((layer) => layer.get("name") === "feature-layer")
+        .getSource();
+
+      featureSource.getFeatures().forEach((feature) => {
+        return feature.getGeometry()?.transform(currentProj, newProj);
+      });
+    }
+
+    const newView = new View({
+      projection: newProj,
+      center: newCenter,
+      zoom: newZoom,
+      minZoom: MIN_ZOOM[newProjCode],
+      maxZoom: MAX_ZOOM[newProjCode],
+      extent: MAP_EXTENT[newProjCode],
+    });
+
+    setView(newView);
+
+    if (map0) map0.setView(newView);
+    if (map1) map1.setView(newView);
+  }, [view, mapSettings.projection, map0, map1]);
 
   useEffect(() => {
     if (!map0) return;
@@ -154,36 +206,30 @@ export default function MapContainer({
         compareDatasets={compareDatasets}
       >
         <BasemapLayer
-          name="basemap0"
           map={map0}
           source={basemapLayerSource}
+          projection={mapSettings.projection}
           zIndex={mapSettings.basemap === "chs" ? 1 : 0}
         />
         <DataLayer
-          name="dataLayer0"
           map={map0}
           dataset={dataset0}
           mapSettings={mapSettings}
           zIndex={mapSettings.basemap === "chs" ? 0 : 1}
         />
         <BathymetryLayer
-          name="bathymetryLayer0"
           map={map0}
           source={bathyLayerSource}
           mapSettings={mapSettings}
         />
+        <GraticuleLayer map={map0} projection={mapSettings.projection} />
         <FeatureLayer
           source={featureLayerSource}
           map={map0}
           projection={mapSettings.projection}
         />
-        <ObsDrawLayer
-          name="ObsDrawLayer0"
-          source={obsDrawLayerSource}
-          map={map0}
-        />
+        <ObsDrawLayer source={obsDrawLayerSource} map={map0} />
         <QuiverLayer
-          name="quiverLayer0"
           map={map0}
           dataset={dataset0}
           projection={mapSettings.projection}
@@ -211,37 +257,30 @@ export default function MapContainer({
           compareDatasets={compareDatasets}
         >
           <BasemapLayer
-            name="basemap1"
             map={map1}
             source={basemapLayerSource}
             hideLayer={mapSettings.hideDataLayer}
             zIndex={mapSettings.basemap === "chs" ? 1 : 0}
           />
           <DataLayer
-            name="dataLayer1"
             map={map1}
             dataset={dataset1}
             mapSettings={mapSettings}
             zIndex={mapSettings.basemap === "chs" ? 0 : 1}
           />
           <BathymetryLayer
-            name="bathymetryLayer"
             map={map1}
             source={bathyLayerSource}
             mapSettings={mapSettings}
           />
+          <GraticuleLayer map={map1} projection={mapSettings.projection} />
           <FeatureLayer
             source={featureLayerSource}
             map={map1}
             projection={mapSettings.projection}
           />
-          <ObsDrawLayer
-            name="ObsDrawLayer1"
-            source={obsDrawLayerSource}
-            map={map1}
-          />
+          <ObsDrawLayer source={obsDrawLayerSource} map={map1} />
           <QuiverLayer
-            name="quiverLayer1"
             map={map1}
             dataset={dataset1}
             projection={mapSettings.projection}

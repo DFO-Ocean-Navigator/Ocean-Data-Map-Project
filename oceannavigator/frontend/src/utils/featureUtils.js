@@ -1,4 +1,4 @@
-import { Style, Circle, Stroke, Fill, Text, RegularShape } from "ol/style";
+import { Style, Circle, Icon, Stroke, Fill, Text, RegularShape } from "ol/style";
 import { LineString, Point } from "ol/geom";
 import { toLonLat, transform } from "ol/proj";
 import { isMobile } from "react-device-detect";
@@ -388,7 +388,7 @@ export function quiverStyle(feature, res) {
       scale: 0.2 + (scale + 1) / 16,
       src: QUIVER_IMAGES[scale],
       opacity: 1,
-      anchor: anchor,
+      anchor: [0.5, 0.5],
       rotation: rotation,
     }),
   });

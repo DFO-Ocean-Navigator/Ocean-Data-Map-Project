@@ -10,7 +10,6 @@ import { createPortal } from "react-dom";
 import { Map as OlMap } from "ol";
 import { defaults as defaultControls } from "ol/control/defaults.js";
 import DoubleClickZoom from "ol/interaction/DoubleClickZoom.js";
-import Graticule from "ol/layer/Graticule.js";
 import { Stroke } from "ol/style";
 import DragBox from "ol/interaction/DragBox.js";
 import { platformModifierKeyOnly } from "ol/events/condition";
@@ -51,14 +50,7 @@ const Map = forwardRef(
         controls: defaultControls({
           rotate: false,
           zoom: true,
-        }).extend([
-          new Graticule({
-            strokeStyle: new Stroke({
-              color: "rgba(128, 128, 128, 0.9)",
-              lineDash: [0.5, 4],
-            }),
-          }),
-        ]),
+        }),
       };
       const olMap = new OlMap(mapConfig);
 
@@ -134,7 +126,7 @@ const Map = forwardRef(
 
         setMap(undefined);
       };
-    }, [mapRef]);
+    }, []);
 
     useEffect(() => {
       if (map) map.setView(view);

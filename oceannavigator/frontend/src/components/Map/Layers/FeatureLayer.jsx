@@ -15,39 +15,28 @@ export function createFeatureLayerSource() {
   });
 }
 
-export function FeatureLayer({ source, map, projection }) {
+export function FeatureLayer({ map, source, projection }) {
   const layerRef = useRef();
 
   useEffect(() => {
-    if (!map) return;
+    if (!map || !source) return;
 
-    if (!layerRef.current) {
-      layerRef.current = new VectorLayer({ zIndex: 3 });
-    }
+    const layer = new VectorLayer({
+      source: source,
+      style: (feature, _) => getFeatureStyle(feature, projection),
+      zIndex: 5,
+    });
 
-    const layer = layerRef.current;
+    layerRef.current = layer;
+
     layer.set("name", "feature-layer");
-    layer.setStyle((feature, _) => getFeatureStyle(feature, projection));
 
     map.addLayer(layer);
 
     return () => {
       map.removeLayer(layer);
     };
-  }, [map, projection]);
-
-  useEffect(() => {
-    const layer = layerRef.current;
-    if (!layer || !map || !source) return;
-
-    source.getFeatures().forEach((f) => {
-      if (f.getId() === undefined) {
-        f.setId(f.get("id") ?? crypto.randomUUID());
-      }
-    });
-
-    layer.setSource(source);
-  }, [map, source]);
+  }, [map, source, projection]);
 
   useEffect(() => {
     const layer = layerRef.current;

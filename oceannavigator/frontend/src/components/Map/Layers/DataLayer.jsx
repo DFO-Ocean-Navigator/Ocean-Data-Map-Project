@@ -2,33 +2,15 @@ import React, { useEffect, useRef } from "react";
 import OlTileLayer from "ol/layer/Tile";
 import XYZ from "ol/source/XYZ";
 
-export default function DataLayer({ name, map, dataset, mapSettings, zIndex }) {
+export default function DataLayer({ map, dataset, mapSettings, zIndex }) {
   const layerRef = useRef(null);
 
   useEffect(() => {
     if (!map) return;
 
-    if (!layerRef.current) {
-      layerRef.current = new OlTileLayer({ preload: 1, zIndex: zIndex });
-    }
+    const layer = new OlTileLayer({ preload: 1, zIndex: zIndex });
 
-    const layer = layerRef.current;
-
-    if (name) {
-      layer.set("name", name);
-    }
-
-    const hasLayer = map.getLayers().getArray().includes(layer);
-    if (!hasLayer) map.addLayer(layer);
-
-    return () => {
-      map.removeLayer(layer);
-    };
-  }, [map]);
-
-  useEffect(() => {
-    const layer = layerRef.current;
-    if (!layer || dataset.time.id < 0) return;
+    layerRef.current = layer;
 
     let scale = dataset.variable.scale;
     if (Array.isArray(scale)) {
@@ -51,7 +33,16 @@ export default function DataLayer({ name, map, dataset, mapSettings, zIndex }) {
     dataSource.projection = mapSettings.projection;
 
     layer.setSource(new XYZ(dataSource));
-  }, [layerRef.current, dataset, mapSettings]);
+
+    layer.set("name", "data=layer");
+
+    const hasLayer = map.getLayers().getArray().includes(layer);
+    if (!hasLayer) map.addLayer(layer);
+
+    return () => {
+      map.removeLayer(layer);
+    };
+  }, [map, dataset, mapSettings]);
 
   useEffect(() => {
     const layer = layerRef.current;

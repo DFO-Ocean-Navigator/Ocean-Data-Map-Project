@@ -6,21 +6,17 @@ export function createObsDrawLayerSource() {
   return new VectorSource({ features: [] });
 }
 
-export function ObsDrawLayer({ name, map, source }) {
+export function ObsDrawLayer({ map, source }) {
   const layerRef = useRef(null);
 
   useEffect(() => {
-    if (!map) return;
+    if (!map||!source) return;
 
-    if (!layerRef.current) {
-      layerRef.current = new VectorLayer({ zIndex: 4 });
-    }
+    const layer = new VectorLayer({ source: source, zIndex: 6 });
 
-    const layer = layerRef.current;
+    layerRef.current = layer;
 
-    if (name) {
-      layer.set("name", name);
-    }
+    layer.set("name", "obs-draw-layer");
 
     const hasLayer = map.getLayers().getArray().includes(layer);
     if (!hasLayer) map.addLayer(layer);
@@ -28,16 +24,7 @@ export function ObsDrawLayer({ name, map, source }) {
     return () => {
       map.removeLayer(layer);
     };
-  }, [map]);
-
-  useEffect(() => {
-    const layer = layerRef.current;
-    if (!layer) return;
-
-    if (source !== undefined) {
-      layer.setSource(source);
-    }
-  }, [layerRef.current, source]);
+  }, [map, source]);
 
   return null;
 }

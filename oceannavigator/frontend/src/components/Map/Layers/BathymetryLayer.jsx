@@ -27,24 +27,23 @@ export function createBathyLayerSource(projection, minZoom, maxZoom, extent) {
   });
 }
 
-export function BathymetryLayer({ name, map, source, mapSettings }) {
+export function BathymetryLayer({ map, source, mapSettings }) {
   const layerRef = useRef(null);
 
   useEffect(() => {
-    if (!map) return;
+    if (!map || !source) return;
 
-    if (!layerRef.current) {
-      layerRef.current = new VectorTileLayer({
-        style: new Style({
-          stroke: new Stroke({
-            color: "rgba(0, 0, 0, 1)",
-          }),
+    const layer = new VectorTileLayer({
+      source: source,
+      style: new Style({
+        stroke: new Stroke({
+          color: "rgba(0, 0, 0, 1)",
         }),
-        zIndex: 2,
-      });
-    }
+      }),
+      zIndex: 2,
+    });
 
-    const layer = layerRef.current;
+    layerRef.current = layer;
 
     if (name) {
       layer.set("name", name);
@@ -56,7 +55,7 @@ export function BathymetryLayer({ name, map, source, mapSettings }) {
     return () => {
       map.removeLayer(layer);
     };
-  }, [map]);
+  }, [map, source]);
 
   useEffect(() => {
     const layer = layerRef.current;

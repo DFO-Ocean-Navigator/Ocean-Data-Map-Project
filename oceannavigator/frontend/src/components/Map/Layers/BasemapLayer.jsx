@@ -31,47 +31,35 @@ export function createBasemapLayerSource(basemap, projection) {
   }
 }
 
-export function BasemapLayer({ name, map, source, zIndex }) {
+export function BasemapLayer({ map, source, zIndex }) {
   const layerRef = useRef(null);
 
   useEffect(() => {
-    if (!map) return;
+    if (!map || !source) return;
 
-    if (!layerRef.current) {
-      layerRef.current = new OlTileLayer({ preload: 1, zIndex: zIndex });
-    }
+    const layer = new OlTileLayer({
+      preload: 1,
+      source: source,
+      zIndex: zIndex ?? 0,
+    });
 
-    const layer = layerRef.current;
+    layer.set("name", "basemap-layer");
 
-    if (name) {
-      layer.set("name", name);
-    }
-
-    const hasLayer = map.getLayers().getArray().includes(layer);
-    if (!hasLayer) map.addLayer(layer);
+    layerRef.current = layer;
+    map.addLayer(layer);
 
     return () => {
       map.removeLayer(layer);
+      layer.dispose();
+      layerRef.current = null;
     };
-  }, [map]);
+  }, [map, source]);
 
   useEffect(() => {
-    const layer = layerRef.current;
-    if (!layer) return;
-
-    if (source !== undefined) {
-      layer.setSource(source);
+    if (layerRef.current && zIndex !== undefined) {
+      layerRef.current.setZIndex(zIndex);
     }
-  }, [layerRef.current, source]);
-
-  useEffect(() => {
-    const layer = layerRef.current;
-    if (!layer) return;
-
-    if (zIndex !== undefined) {
-      layer.setZIndex(zIndex);
-    }
-  }, [layerRef.current, zIndex]);
+  }, [zIndex]);
 
   return null;
 }

@@ -6,7 +6,7 @@ import { get as getProj } from "ol/proj";
 
 import { quiverStyle } from "../../../utils/featureUtils";
 
-export default function QuiverLayer({ name, map, dataset, projection }) {
+export default function QuiverLayer({ map, dataset, projection }) {
   const layerRef = useRef(null);
 
   useEffect(() => {
@@ -22,24 +22,13 @@ export default function QuiverLayer({ name, map, dataset, projection }) {
 
     const layer = layerRef.current;
 
-    if (name) {
-      layer.set("name", name);
-    }
-
-    const hasLayer = map.getLayers().getArray().includes(layer);
-    if (!hasLayer) map.addLayer(layer);
-
-    return () => {
-      map.removeLayer(layer);
-    };
-  }, [map]);
-
-  useEffect(() => {
-    const layer = layerRef.current;
-    if (!layer || dataset.time.id < 0) return;
+    layer.set("name", "quiver-layer");
 
     let quiverSource = null;
-    if (dataset.quiverVariable.toLowerCase() !== "none") {
+    if (
+      dataset.quiverVariable.toLowerCase() !== "none" &&
+      dataset.time.id < 0
+    ) {
       quiverSource = new VectorTileSource({
         url:
           "/api/v2.0/tiles/quiver" +
@@ -57,8 +46,16 @@ export default function QuiverLayer({ name, map, dataset, projection }) {
         }),
       });
     }
+
     layer.setSource(quiverSource);
-  }, [layerRef.current, dataset, projection]);
+
+    const hasLayer = map.getLayers().getArray().includes(layer);
+    if (!hasLayer) map.addLayer(layer);
+
+    return () => {
+      map.removeLayer(layer);
+    };
+  }, [map, dataset, projection]);
 
   return null;
 }
