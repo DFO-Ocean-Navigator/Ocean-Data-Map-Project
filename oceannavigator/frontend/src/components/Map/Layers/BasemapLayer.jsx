@@ -22,7 +22,7 @@ export function createBasemapLayerSource(basemap, projection) {
       });
     case "chs":
       return new TileWMS({
-        url: "https://gisp.dfo-mpo.gc.ca/arcgis/rest/services/CHS/ENC_MaritimeChartService/MapServer/exts/MaritimeChartService/WMSServer",
+        url: "https://egisp.dfo-mpo.gc.ca/arcgis/rest/services/chs/ENC_MaritimeChartService/MapServer/exts/MaritimeChartService/MapServer/export",
         params: {
           LAYERS: "1:1",
         },
