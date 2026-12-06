@@ -1,4 +1,12 @@
-import { Style, Circle, Icon, Stroke, Fill, Text, RegularShape } from "ol/style";
+import {
+  Style,
+  Circle,
+  Icon,
+  Stroke,
+  Fill,
+  Text,
+  RegularShape,
+} from "ol/style";
 import { LineString, Point } from "ol/geom";
 import { toLonLat, transform } from "ol/proj";
 import { isMobile } from "react-device-detect";
@@ -329,6 +337,44 @@ export function getSelectedFeatureStyle(feature, projection) {
   if (textStyle && feature.get("type") !== "class4") styles.push(textStyle);
 
   return styles;
+}
+
+export function getHoverFeatureStyle(feature) {
+  const isSelected = feature.get("selected");
+
+  const fillColor = isSelected ? "#0099ff" : "#ff0000";
+
+  if (feature.getGeometry()?.getType() === "Point") {
+    return new Style({
+      stroke: new Stroke({ color: "#ffffff88", width: 16 }),
+      image: new Circle({
+        radius: 6,
+        fill: new Fill({ color: fillColor }),
+        stroke: new Stroke({ color: "#ffffffff", width: 3 }),
+      }),
+    });
+  }
+
+  let hoverStyles = [
+    new Style({
+      stroke: new Stroke({ color: "#ffffff22", width: 16 }),
+    }),
+    new Style({
+      stroke: new Stroke({ color: "#ffffff88", width: 12 }),
+    }),
+    new Style({
+      stroke: new Stroke({ color: "#ffffffff", width: 8 }),
+    }),
+    new Style({
+      stroke: new Stroke({ color: fillColor, width: 4 }),
+    }),
+  ];
+
+  const textStyle = featureTextStyle(feature, "#000", "#ffffff", projection);
+
+  if (textStyle) hoverStyles.push(textStyle);
+
+  return hoverStyles;
 }
 
 export function featureTextStyle(
