@@ -319,12 +319,12 @@ export default function PointWindow({
 
   // Construct query for image
   let plotType = "";
-  let plotName = feature.properties.name.map((name) =>
-    name.length > 0 ? name : null,
-  );
+  let plotName = Array.isArray(feature.properties.name)
+    ? feature.properties.name
+    : [feature.properties.name];
   let plotQuery = {
     dataset: plotDataset.id,
-    names: plotName,
+    names: plotName.map((name) => (name.length > 0 ? name : null)),
     plotTitle: plotTitles[selected - 1],
   };
 

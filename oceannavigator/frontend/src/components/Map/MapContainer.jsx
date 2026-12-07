@@ -91,8 +91,6 @@ proj3031.setExtent(MAP_EXTENT["EPSG:3031"]);
 export default function MapContainer({
   dataset0,
   dataset1,
-  class4Type,
-  updateUI,
   compareDatasets,
 }) {
   const { map0, setMap0, map1, setMap1 } = useContext(MapInstancesContext);

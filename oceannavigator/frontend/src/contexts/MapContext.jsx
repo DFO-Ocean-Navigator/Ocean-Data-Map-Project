@@ -275,17 +275,14 @@ export function MapProvider({ children }) {
   );
 
   const removeMapFeature = useCallback(
-    (featureId = null) => {
+    (featureId) => {
       const source = getFeatureSource();
-      if (!source) return;
+      if (!source || ! featureId) return;
 
       if (featureId) {
         const target = source.getFeatureById(featureId);
         if (target) source.removeFeature(target);
-      } else {
-        const features = source.getFeatures();
-        if (features) source.removeFeatures(features);
-      }
+      } 
     },
     [getFeatureSource],
   );
@@ -302,11 +299,23 @@ export function MapProvider({ children }) {
     }
   }, [getFeatureSource]);
 
-  const resetMap = useCallback(() => {
-    const source = getFeatureSource();
-    const select = getSelectInteraction(targetMap);
-    if (source) source.setFeatures([]);
-  }, [map0, map1]);
+  const clearMapFeatures = useCallback(
+    (targetMap = map0) => {
+      const source = getFeatureSource(targetMap);
+      const select = getSelectInteraction(targetMap);
+
+      if (!source || !select) return;
+
+      source.clear();
+
+      const selectedFeatures = select.getFeatures();
+
+      for (let selected of selectedFeatures) {
+        select.deselectFeature(selected);
+      }
+    },
+    [map0, map1, getFeatureSource, getSelectInteraction],
+  );
 
   const instancesValue = useMemo(
     () => ({ map0, setMap0, map1, setMap1 }),
@@ -345,6 +354,7 @@ export function MapProvider({ children }) {
       addMapFeature,
       removeMapFeature,
       removeLastUserFeature,
+      clearMapFeatures,
     }),
     [
       plotFeatures,
@@ -358,6 +368,7 @@ export function MapProvider({ children }) {
       addMapFeature,
       removeMapFeature,
       removeLastUserFeature,
+      clearMapFeatures,
     ],
   );
 

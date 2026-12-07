@@ -12,7 +12,7 @@ import {
 export default function DrawingTools(props) {
   const { setDrawActive, drawFeatureType, setDrawFeatureType } =
     useContext(MapToolsContext);
-  const { removeMapFeature, removeLastUserFeature } =
+  const { removeLastUserFeature, clearMapFeatures } =
     useContext(MapFeaturesContext);
   const { t } = useTranslation();
 
@@ -28,7 +28,7 @@ export default function DrawingTools(props) {
   };
 
   const handleClear = () => {
-    removeMapFeature();
+    clearMapFeatures();
   };
 
   const handleUndo = () => {

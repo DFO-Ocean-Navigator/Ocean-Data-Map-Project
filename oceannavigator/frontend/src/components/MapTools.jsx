@@ -20,9 +20,9 @@ import { useTranslation } from "react-i18next";
 
 import { MapToolsContext, MapFeaturesContext } from "../contexts/MapContext";
 
-export default function MapTools({ uiSettings, updateUI, action, show }) {
+export default function MapTools({ uiSettings, updateUI, show }) {
   const { setDrawActive } = useContext(MapToolsContext);
-  const { addPlotFeatures } = useContext(MapFeaturesContext);
+  const { addPlotFeatures, clearMapFeatures } = useContext(MapFeaturesContext);
   const { t } = useTranslation();
 
   const handleDrawing = () => {
@@ -150,7 +150,7 @@ export default function MapTools({ uiSettings, updateUI, action, show }) {
           <Button
             key="reset-button"
             className="tool-button"
-            onClick={() => action("resetMap")}
+            onClick={() => clearMapFeatures()}
           >
             <FontAwesomeIcon icon={faRotateLeft} />
           </Button>

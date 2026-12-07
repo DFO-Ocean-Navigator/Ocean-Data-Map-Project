@@ -367,8 +367,6 @@ export default function OceanNavigator({}) {
       <MapContainer
         dataset0={dataset0}
         dataset1={dataset1}
-        class4Type={class4Type}
-        updateUI={updateUI}
         compareDatasets={compareDatasets}
       />
       <MapInputs
@@ -386,7 +384,6 @@ export default function OceanNavigator({}) {
       <MapTools
         uiSettings={uiSettings}
         updateUI={updateUI}
-        action={action}
         show={showOverlays}
       />
       <ActivePlotsContainer
