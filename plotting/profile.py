@@ -62,6 +62,18 @@ class ProfilePlotter(PointPlotter):
             data,
         )
 
+    def igoss_ascii(self):
+
+        return super(ProfilePlotter, self).igoss_ascii(
+            self.dataset_name,
+            self.variable_names,
+            self.variable_units,
+            self.points,
+            self.depths,
+            self.iso_timestamp,
+            self.data,
+        )
+
     def csv(self):
         header = [
             ["Dataset", self.dataset_name],
