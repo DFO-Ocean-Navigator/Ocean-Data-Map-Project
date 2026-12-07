@@ -54,7 +54,7 @@ export default function DatasetPanel({
 
   const datasetRef = useRef(dataset);
 
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
 
   useEffect(() => {
     // update timestamps on initial app load

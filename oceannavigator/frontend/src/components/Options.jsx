@@ -27,7 +27,7 @@ export default function Options({ options, updateOptions }) {
     options.topoShadedRelief,
   );
 
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
 
   const handleApply = () => {
     updateOptions({

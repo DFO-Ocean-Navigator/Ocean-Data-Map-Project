@@ -7,7 +7,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useTranslation } from "react-i18next";
 
 export default function LinkButton(props) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
 
   return (
     <OverlayTrigger

@@ -72,7 +72,7 @@ export default function LineWindow(props) {
     props.init?.show_profile || false,
   );
 
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
 
   const colormaps = useGetColormaps();
   const variables = useGetDatasetVariables(props.dataset0);

@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next";
 export default function AnnotationTextWindow(props) {
   const [inputText, setInputText] = useState("");
 
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
 
   const onSubmit = () => {
     props.mapRef.current.addAnnotationLabel(inputText.trim());

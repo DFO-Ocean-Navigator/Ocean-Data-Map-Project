@@ -5,7 +5,7 @@ import ToggleButtonGroup from "react-bootstrap/ToggleButtonGroup";
 import { useTranslation } from "react-i18next";
 
 export default function ToggleLanguage(props) {
-  const { t, i18n } = useTranslation();
+  const { i18n } = useTranslation();
 
   const [currentLanguage, setCurrentLanguage] = useState(
     i18n.language === "en-CA" || i18n.language === "fr"
