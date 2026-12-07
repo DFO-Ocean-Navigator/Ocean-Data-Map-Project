@@ -1,10 +1,11 @@
-import React, { useState, useEffect } from "react";
+import React, { useContext, useEffect, useState } from "react";
 import ComboBox from "./lib/ComboBox.jsx";
 import PropTypes from "prop-types";
 import DatePicker from "react-datepicker";
 import Slider from "rc-slider";
 import { Card, Button, Form } from "react-bootstrap";
 import Autocomplete from "./lib/Autocomplete.jsx";
+import { MapFeaturesContext } from "../contexts/MapContext";
 
 import "rc-slider/assets/index.css";
 import "react-datepicker/dist/react-datepicker.css";
@@ -50,7 +51,7 @@ const PLATFORMS = [
   { id: "glider", value: "Glider" },
 ];
 
-export default function ObservationSelector(props) {
+export default function ObservationSelector({ area, action, handleClose }) {
   const [startDate, setStartDate] = useState(
     new Date(new Date().setDate(new Date().getDate() - 30)),
   );
@@ -66,7 +67,9 @@ export default function ObservationSelector(props) {
   const [quantum, setQuantum] = useState("day");
   const [radius, setRadius] = useState(50);
 
-  const { t, i18n } = useTranslation();
+  const { loadMapFeatures } = useContext(MapFeaturesContext);
+
+  const { t } = useTranslation();
 
   const timerange = useGetObservationTimeRange();
   const datatypes = useGetObservationDatatypes();
@@ -101,10 +104,10 @@ export default function ObservationSelector(props) {
       type: points ? "points" : "track",
     };
 
-    if (props.area.length > 0) {
-      newSelection["area"] = JSON.stringify(props.area);
+    if (area.length > 0) {
+      newSelection["area"] = JSON.stringify(area);
     }
-    if (props.area.length == 1) {
+    if (area.length == 1) {
       newSelection["radius"] = radius;
     }
 
@@ -142,15 +145,16 @@ export default function ObservationSelector(props) {
       })
       .join("&");
     if (type == "track") {
-      props.action("setObsQuery", {
+      action("setObsQuery", {
         startDate,
         endDate,
         quantum,
       });
-      props.action("loadFeatures", "observation_tracks", result);
+      loadMapFeatures("observation_tracks", result);
     } else {
-      props.action("loadFeatures", "observation_points", result);
+      loadMapFeatures("observation_points", result);
     }
+    handleClose()
   };
 
   return (
@@ -244,16 +248,16 @@ export default function ObservationSelector(props) {
         </Card.Body>
       </Card>
 
-      {props.area.length == 1 && (
+      {area.length == 1 && (
         <Card className="obs-card">
           <Card.Header className="obs-card-header">
             <Card.Title>Search Radius</Card.Title>
           </Card.Header>
           <Card.Body className="obs-card-body slider-container">
             <h1 className="obs-input-label">
-              Search Radius (km) around ({props.area[0][0].toFixed(4)}
+              Search Radius (km) around ({area[0][0].toFixed(4)}
               ,&nbsp;
-              {props.area[0][1].toFixed(4)})
+              {area[0][1].toFixed(4)})
             </h1>
             <Slider
               range

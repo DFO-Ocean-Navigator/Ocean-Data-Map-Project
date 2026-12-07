@@ -3,10 +3,13 @@ import { Button } from "react-bootstrap";
 
 import { useTranslation } from "react-i18next";
 
-import { MapToolsContext } from "../contexts/MapContext";
+import { MapFeaturesContext, MapToolsContext } from "../contexts/MapContext";
 
 export default function ObservationTools(props) {
   const { setObsDrawActive, setObsDrawType } = useContext(MapToolsContext);
+
+  const { loadMapFeatures } = useContext(MapFeaturesContext);
+
   const { t } = useTranslation();
 
   const observationSelect = (selection) => {
@@ -18,9 +21,9 @@ export default function ObservationTools(props) {
       })
       .join(";");
     if (type == "track") {
-      props.action("loadFeatures", "observation_tracks", result);
+      loadMapFeatures("observation_tracks", result);
     } else {
-      props.action("loadFeatures", "observation_points", result);
+      loadMapFeatures("observation_points", result);
     }
   };
 

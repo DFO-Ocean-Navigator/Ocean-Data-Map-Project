@@ -9,6 +9,7 @@ import { MAP_DEFAULTS } from "../components/Defaults.js";
 import {
   formatFeatureCoordinateArray,
   getFeatureStyle,
+  loadFeatures,
 } from "../utils/featureUtils";
 
 export const MapInstancesContext = createContext(null);
@@ -196,6 +197,17 @@ export function MapProvider({ children }) {
     [getFeatureSource, getSelectInteraction],
   );
 
+  const loadMapFeatures = useCallback(
+    (featureType, featureId, targetMap = map0) => {
+      const source = getFeatureSource(targetMap);
+      if (!source) return;
+
+      const view = targetMap.getView();
+
+      loadFeatures(source, view, targetMap.getSize(), featureType, featureId);
+    },
+    [getFeatureSource, map0],
+  );
   const addPlotFeatures = useCallback(
     (targetMap = map0) => {
       const select = getSelectInteraction(targetMap);
@@ -290,6 +302,12 @@ export function MapProvider({ children }) {
     }
   }, [getFeatureSource]);
 
+  const resetMap = useCallback(() => {
+    const source = getFeatureSource();
+    const select = getSelectInteraction(targetMap);
+    if (source) source.setFeatures([]);
+  }, [map0, map1]);
+
   const instancesValue = useMemo(
     () => ({ map0, setMap0, map1, setMap1 }),
     [map0, map1],
@@ -320,6 +338,7 @@ export function MapProvider({ children }) {
       updateFeatureGeometry,
       updateFeatureProperties,
       updateSelectedFeatures,
+      loadMapFeatures,
       setPlotFeatures,
       addPlotFeatures,
       getUserFeatures,
@@ -332,6 +351,7 @@ export function MapProvider({ children }) {
       updateFeatureGeometry,
       updateFeatureProperties,
       updateSelectedFeatures,
+      loadMapFeatures,
       setPlotFeatures,
       addPlotFeatures,
       getUserFeatures,

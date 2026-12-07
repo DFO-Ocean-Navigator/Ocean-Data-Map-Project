@@ -13,7 +13,7 @@ import MapTools from "./MapTools.jsx";
 import ScaleViewer from "./ScaleViewer.jsx";
 import ActivePlotsContainer from "./plot-components/ActivePlotsContainer.jsx";
 import MinimizedPlotBar from "./plot-components/MinimizedPlotBar.jsx";
-import PresetFeaturesWindow from "./PresetFeaturesWindow.jsx";
+import PredefinedFeaturesWindow from "./PredefinedFeaturesWindow.jsx";
 import ModifyFeaturesWindow from "./ModifyFeaturesWindow/ModifyFeaturesWindow.jsx";
 import AnnotationButton from "./AnnotationButton.jsx";
 import AnnotationTextWindow from "./AnnotationTextWindow.jsx";
@@ -130,44 +130,7 @@ export default function OceanNavigator({}) {
         }
         queryClient.removeQueries({ queryKey: ["plotImage"] });
         break;
-      case "plot":
-        let newPlotData = getPlotData(map0, mapSettings.projection);
-        if (!newPlotData) break;
-        setNames(newPlotData.name);
-        setPlotData((prevPlotData) => {
-          const existingIdx = prevPlotData.findIndex(
-            (data) => data.id === newPlotData.id,
-          );
-          if (existingIdx > -1) {
-            return prevPlotData.map((p, idx) => ({
-              ...p,
-              active: idx === existingIdx,
-            }));
-          } else {
-            return [...prevPlotData, newPlotData];
-          }
-        });
-        closeModal();
-        break;
-      case "updatePlots":
-        setPlotData(arg);
-        break;
-      case "closePlot":
-        setPlotData((prevPlotData) =>
-          prevPlotData.filter((plot) => plot.id !== arg.id),
-        );
-        queryClient.removeQueries({
-          predicate: (q) =>
-            q.queryKey[0] === "plotImage" && q.queryKey[1].featureId === arg.id,
-        });
-        break;
-      case "selectedFeatureIds":
-        setSelectedFeatureIds(arg);
-        break;
-      case "loadFeatures":
-        closeModal();
-        mapRef.current.loadFeatures(arg, arg2);
-        break;
+
       case "drawObsPoint":
         mapRef.current.drawObsPoint();
         break;
@@ -320,15 +283,11 @@ export default function OceanNavigator({}) {
       break;
 
     case "presetFeatures":
-      modalBodyContent = <PresetFeaturesWindow action={action} />;
+      modalBodyContent = <PredefinedFeaturesWindow handleClose={closeModal}/>;
       modalTitle = "Preset Features";
       break;
     case "editFeatures":
-      modalBodyContent = (
-        <ModifyFeaturesWindow
-          handleClose={closeModal}
-        />
-      );
+      modalBodyContent = <ModifyFeaturesWindow handleClose={closeModal} />;
       modalTitle = t("Edit Map Features");
       break;
     case "annotation":
@@ -340,7 +299,11 @@ export default function OceanNavigator({}) {
       break;
     case "observationSelect":
       modalBodyContent = (
-        <ObservationSelector area={observationArea} action={action} />
+        <ObservationSelector
+          area={observationArea}
+          action={action}
+          handleClose={closeModal}
+        />
       );
       modalTitle = "Select Observations";
       break;
@@ -348,8 +311,8 @@ export default function OceanNavigator({}) {
       modalBodyContent = (
         <Class4Selector
           class4Type={class4Type}
-          action={action}
-          updateUI={updateUI}
+          updateClass4Type={setClass4Type}
+          handleClose={closeModal}
         />
       );
       modalTitle = "Select Class4";

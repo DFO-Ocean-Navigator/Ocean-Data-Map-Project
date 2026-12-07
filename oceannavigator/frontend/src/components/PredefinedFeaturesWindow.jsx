@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useContext, useEffect, useState } from "react";
 
 import { Card, ListGroup } from "react-bootstrap";
 
@@ -7,17 +7,20 @@ import {
   GetPresetLinesPromise,
   GetPresetAreasPromise,
 } from "../remote/OceanNavigator.js";
+import { MapFeaturesContext } from "../contexts/MapContext.jsx";
 
-const LOADING_IMAGE = "../images/spinner.gif";
+const LOADING_IMAGE = "spinner.gif";
 
 import { useTranslation } from "react-i18next";
 
-export default function PresetFeaturesWindow(props) {
+export default function PredefinedFeaturesWindow({ handleClose }) {
   const [pointItems, setPointItems] = useState(null);
   const [lineItems, setLineItems] = useState(null);
   const [areaItems, setAreaItems] = useState(null);
 
-  const { t, i18n } = useTranslation();
+  const { loadMapFeatures } = useContext(MapFeaturesContext);
+
+  const { t } = useTranslation();
 
   useEffect(() => {
     GetPresetPointsPromise().then(
@@ -94,7 +97,8 @@ export default function PresetFeaturesWindow(props) {
   }, []);
 
   const handleClick = (e, type) => {
-    props.action("loadFeatures", type, e.target.id);
+    loadMapFeatures(type, e.target.id);
+    handleClose();
   };
 
   return (

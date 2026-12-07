@@ -17,22 +17,24 @@ export default function DataLayer({ map, dataset, mapSettings, zIndex }) {
       scale = scale.join(",");
     }
 
-    let dataSource = {};
-    dataSource.url =
-      "/api/v2.0/tiles" +
-      `/${dataset.id}` +
-      `/${dataset.variable.id}` +
-      `/${dataset.time.id}` +
-      `/${dataset.depth}` +
-      "/{z}/{x}/{y}" +
-      `?projection=${mapSettings.projection}` +
-      `&scale=${scale}` +
-      `&interp=${mapSettings.interpType}` +
-      `&radius=${mapSettings.interpRadius}` +
-      `&neighbours=${mapSettings.interpNeighbours}`;
-    dataSource.projection = mapSettings.projection;
+    if (dataset.time.id > 0) {
+      let dataSource = {};
+      dataSource.url =
+        "/api/v2.0/tiles" +
+        `/${dataset.id}` +
+        `/${dataset.variable.id}` +
+        `/${dataset.time.id}` +
+        `/${dataset.depth}` +
+        "/{z}/{x}/{y}" +
+        `?projection=${mapSettings.projection}` +
+        `&scale=${scale}` +
+        `&interp=${mapSettings.interpType}` +
+        `&radius=${mapSettings.interpRadius}` +
+        `&neighbours=${mapSettings.interpNeighbours}`;
+      dataSource.projection = mapSettings.projection;
 
-    layer.setSource(new XYZ(dataSource));
+      layer.setSource(new XYZ(dataSource));
+    }
 
     layer.set("name", "data=layer");
 

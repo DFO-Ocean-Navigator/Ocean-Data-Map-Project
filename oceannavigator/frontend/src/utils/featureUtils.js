@@ -1,3 +1,5 @@
+import axios from "axios";
+import GeoJSON from "ol/format/GeoJSON";
 import {
   Style,
   Circle,
@@ -310,6 +312,7 @@ export function getFeatureStyle(feature, projection) {
     case "predefined":
       switch (feature.getGeometry()?.getType()) {
         case "Polygon":
+        case "MultiPolygon":
           return polygonStyle(feature, projection);
         case "LineString":
           return lineStringStyle(feature, projection);
@@ -339,7 +342,7 @@ export function getSelectedFeatureStyle(feature, projection) {
   return styles;
 }
 
-export function getHoverFeatureStyle(feature) {
+export function getHoverFeatureStyle(feature, projection) {
   const isSelected = feature.get("selected");
 
   const fillColor = isSelected ? "#0099ff" : "#ff0000";
@@ -510,4 +513,115 @@ export function formatFeatureCoordinateArray(feature) {
 
   feature.geometry.coordinates = coordinates;
   return feature;
+}
+
+export function loadFeatures(source, view, size, featureType, featureId) {
+  const projection = view.getProjection().getCode();
+  const extent = view.calculateExtent(size);
+  const resolution = view.getResolution();
+
+  let url;
+  let featureFilter = featureType;
+  if (["ocean_predict","riops_obs"].includes(featureType))
+    featureFilter = "class4";
+  if (["point","line","area"].includes(featureType))
+    featureFilter = "predefined";  
+  let prevFeatures = source
+    .getFeatures()
+    .filter((feature) => feature.get("class") === featureFilter);
+  source.removeFeatures(prevFeatures);
+  switch (featureType) {
+    case "observation_points":
+      url = `/api/v2.0/observation/point/` + `${featureId}.json`;
+      break;
+    case "observation_tracks":
+      url = `/api/v2.0/observation/track/` + `${featureId}.json`;
+      break;
+    case "ocean_predict":
+    case "riops_obs":
+      url =
+        `/api/v2.0/class4` +
+        `/${featureType}` +
+        `?projection=${projection}` +
+        `&resolution=${Math.round(resolution)}` +
+        `&extent=${extent.map(function (i) {
+          return Math.round(i);
+        })}` +
+        `&id=${featureId}`;
+      break;
+    case "point":
+    case "line":
+      url =
+        `/api/v2.0/kml/${featureType}` +
+        `/${featureId}` +
+        `?projection=${projection}` +
+        `&view_bounds=${extent.map(function (i) {
+          return Math.round(i);
+        })}`;
+      break;
+    case "area":
+      url =
+        `/api/v2.0/kml/${featureType}` +
+        `/${featureId}` +
+        `?projection=${projection}` +
+        `&resolution=${Math.round(resolution)}` +
+        `&view_bounds=${extent.map(function (i) {
+          return Math.round(i);
+        })}`;
+      break;
+    default:
+      url =
+        `/api/v2.0/${featureType}` +
+        `/${projection}` +
+        `/${Math.round(resolution)}` +
+        `/${extent.map(function (i) {
+          return Math.round(i);
+        })}` +
+        `/${featureId}.json`;
+      break;
+  }
+  axios
+    .get(url)
+    .then((response) => {
+      var features = new GeoJSON().readFeatures(response.data, {
+        featureProjection: projection,
+      });
+      var featToAdd = [];
+      for (let feat of features) {
+        if ("observation" == feat.get("class")) {
+          featToAdd.push(feat);
+        } else {
+          var id = feat.get("name");
+          feat.setId(id);
+          if (feat.get("error") != null) {
+            feat.set(
+              "name",
+              feat.get("name") +
+                "<span>" +
+                "RMS Error: " +
+                feat.get("error").toPrecision(3) +
+                "</span>",
+            );
+          }
+          if (id) {
+            var prevFeat = source.getFeatureById(id);
+            if (
+              prevFeat != null &&
+              prevFeat.get("resolution") > feat.get("resolution")
+            ) {
+              prevFeat.setGeometry(feat.getGeometry());
+              prevFeat.set("resolution", feat.get("resolution"));
+            } else {
+              featToAdd.push(feat);
+            }
+          } else {
+            featToAdd.push(feat);
+          }
+        }
+      }
+      source.addFeatures(featToAdd);
+    })
+    .catch((error) => {
+      console.error(error);
+    });
 }

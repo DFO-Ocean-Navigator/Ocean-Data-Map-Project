@@ -17,7 +17,7 @@ export function HoverSelect({ map, projection }) {
         feature.get("class") !== "class4" &&
         feature.get("class") !== "observation",
       style: (feature, _) => {
-        return getHoverFeatureStyle(feature);
+        return getHoverFeatureStyle(feature, projection);
       },
     });
 
