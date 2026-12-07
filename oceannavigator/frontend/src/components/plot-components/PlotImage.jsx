@@ -27,7 +27,7 @@ export default function PlotImage({
   const imagelinkRef = useRef();
   const [showImagelink, setShowImagelink] = useState(false);
 
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
 
   const image = useGetPlotImage(featureId, plotType, query);
 

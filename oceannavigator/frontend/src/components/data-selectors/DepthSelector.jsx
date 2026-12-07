@@ -15,7 +15,7 @@ export default function DepthSelector({
   horizontalLayout = false,
   enabled = true,
 }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
 
   const depths = useGetDatasetDepths(dataset, enabled);
 

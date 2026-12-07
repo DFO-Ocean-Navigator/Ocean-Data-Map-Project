@@ -15,7 +15,7 @@ export default function ModifyFeaturesWindow(props) {
   const fileForm = useRef(null);
   const fileInput = useRef(null);
 
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
 
   useEffect(() => {
     let features = props.mapRef.current.getFeatures();
