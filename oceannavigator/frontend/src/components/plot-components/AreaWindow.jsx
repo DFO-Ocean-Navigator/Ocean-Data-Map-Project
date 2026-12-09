@@ -63,7 +63,7 @@ export default function AreaWindow(props) {
     },
   );
 
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
 
   const colormaps = useGetColormaps();
 

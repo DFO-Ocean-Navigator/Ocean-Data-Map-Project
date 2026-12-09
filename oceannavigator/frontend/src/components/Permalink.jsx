@@ -15,7 +15,7 @@ export default function Permalink({ generatePermLink, compareDatasets }) {
     features: true,
   });
 
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
 
   const handleChange = (e) => {
     const { name, checked } = e.target;

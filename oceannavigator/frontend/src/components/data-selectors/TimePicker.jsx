@@ -31,7 +31,7 @@ export default function TimePicker(props) {
   const [dateHours, setDateHours] = useState([]);
   const [climatology, setClimatology] = useState(false);
 
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
 
   useEffect(() => {
     if (props.dataset.id && props.dataset.id.includes("climatology")) {

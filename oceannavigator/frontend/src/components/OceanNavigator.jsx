@@ -60,7 +60,7 @@ export default function OceanNavigator(props) {
   const [showMobile, setShowMobile] = useState(isMobile);
   const [showOverlays, setShowOverlays] = useState(true);
 
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
 
   const queryClient = useQueryClient();
 

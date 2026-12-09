@@ -11,7 +11,7 @@ export default function CustomPlotLabels({
 }) {
   const [userProvidedTitle, setUserProvidedTitle] = useState(plotTitle);
 
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
 
   // Sync state when plotTitle prop changes
   useEffect(() => {

@@ -7,7 +7,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useTranslation } from "react-i18next";
 
 export default function AnnotationButton(props) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
 
   const handleClick = () => {
     props.updateUI({

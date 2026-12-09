@@ -1,5 +1,6 @@
 {
   "name": "frontend",
+  "type": "module",
   "main": "index.jsx",
   "engines": {
     "node": ">=24.18.0",

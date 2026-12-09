@@ -41,7 +41,7 @@ export default function FeedbackWindow(props) {
   const [screenshots, setScreenshots] = useState([]);
   const fileInputRef = useRef(null);
 
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
 
   const __ = props.t;
 

@@ -50,7 +50,7 @@ export default function SettingsWindow(props) {
     props.mapSettings.bathyContour,
   );
 
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
 
   const basemapOptions = BASEMAPS.map((basemap) => {
     return (
