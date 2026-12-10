@@ -1,12 +1,11 @@
 import React, { useContext, useEffect, useRef, useState } from "react";
-import { useQueryClient } from "@tanstack/react-query";
 import Button from "react-bootstrap/Button";
 import Modal from "react-bootstrap/Modal";
 import ReactGA from "react-ga";
 import { isMobile } from "react-device-detect";
 import { useTranslation } from "react-i18next";
 
-import { DATASET_DEFAULTS, MAP_DEFAULTS } from "./Defaults.js";
+import { DATASET_DEFAULTS } from "./Defaults.js";
 import MapContainer from "./Map/MapContainer.jsx";
 import MapInputs from "./MapInputs.jsx";
 import MapTools from "./MapTools.jsx";
@@ -30,13 +29,13 @@ import HideOverlaysToggle from "./HideOverlaysButton.jsx";
 import {
   MapInstancesContext,
   MapSettingsContext,
+  MapFeaturesContext,
 } from "../contexts/MapContext.jsx";
 
 export default function OceanNavigator({}) {
   const mapRef = useRef();
   const [dataset0, setDataset0] = useState(DATASET_DEFAULTS);
   const [dataset1, setDataset1] = useState(DATASET_DEFAULTS);
-  const [selectedFeatureIds, setSelectedFeatureIds] = useState([]);
   const [compareDatasets, setCompareDatasets] = useState(false);
   const [uiSettings, setUiSettings] = useState({
     showModal: false,
@@ -44,23 +43,19 @@ export default function OceanNavigator({}) {
     showDrawingTools: false,
     showObservationTools: false,
   });
-  const [plotData, setPlotData] = useState([]);
   const [class4Type, setClass4Type] = useState("ocean_predict");
-  const [names, setNames] = useState([undefined]);
   const [observationArea, setObservationArea] = useState([]);
   const [observationQuery, setObservationQuery] = useState({});
   const [subquery, setSubquery] = useState();
   const [showPermalink, setShowPermalink] = useState(false);
-  const [mapView, setMapView] = useState();
   const [showMobile, setShowMobile] = useState(isMobile);
   const [showOverlays, setShowOverlays] = useState(true);
 
   const { t } = useTranslation();
 
-  const { map0 } = useContext(MapInstancesContext);
-  const { mapSettings, setMapSettings } = useContext(MapSettingsContext);
-
-  const queryClient = useQueryClient();
+  const { view, initMap } = useContext(MapInstancesContext);
+  const { mapSettings } = useContext(MapSettingsContext);
+  const { getMapFeatures, plotFeatures } = useContext(MapFeaturesContext);
 
   useEffect(() => {
     ReactGA.ga("send", "pageview");
@@ -69,6 +64,8 @@ export default function OceanNavigator({}) {
         const query = JSON.parse(
           decodeURIComponent(window.location.search.replace("?query=", "")),
         );
+
+        initMap(query);
 
         for (let key in query) {
           switch (key) {
@@ -79,36 +76,6 @@ export default function OceanNavigator({}) {
               setDataset1(query.dataset1);
               setCompareDatasets(query.compareDatasets);
               break;
-            case "mapSettings":
-              setMapSettings(query.mapSettings);
-              break;
-            case "features":
-              setTimeout(() => {
-                let selectedIds = [];
-                for (let feature of query.features) {
-                  mapRef.current.addNewFeature(feature.id);
-                  mapRef.current.updateFeatureGeometry(
-                    feature.id,
-                    feature.type,
-                    feature.coords,
-                  );
-                  if (feature.selected) {
-                    selectedIds.push(feature.id);
-                  }
-                }
-                mapRef.current.selectFeatures(selectedIds);
-                if (query.plotData) {
-                  setSubquery(query.subquery);
-
-                  action("updatePlots", query.plotData);
-                }
-                if (query.subquery?.names) {
-                  setNames(query.subquery.names);
-                }
-              }, 1000);
-              break;
-            case "mapView":
-              setMapView(query.mapView);
           }
         }
       } catch (err) {
@@ -203,15 +170,11 @@ export default function OceanNavigator({}) {
 
   const generatePermLink = (permalinkSettings) => {
     let query = {};
-    // We have a request from Point/Line/AreaWindow component.
-
     query.subquery = subquery;
     query.modalType = uiSettings.modalType;
     query.showModal = false;
-    query.features = mapRef.current.getFeatures();
-    query.plotData = plotData;
+    query.plotFeatures = plotFeatures;
 
-    // We have a request from the Permalink component.
     for (let setting in permalinkSettings) {
       if (permalinkSettings[setting] === true) {
         switch (setting) {
@@ -226,17 +189,17 @@ export default function OceanNavigator({}) {
             query.mapSettings = { ...mapSettings };
             break;
           case "features":
-            query.features = mapRef.current.getFeatures();
+            query.mapFeatures = getMapFeatures({formatCoords:false});
             break;
           case "mapView":
-            query.mapSettings ??= {
-              projection: "EPSG:3857",
-              basemap: "topo",
-              extent: [],
-              hideDataLayer: false,
-              ...MAP_DEFAULTS,
+            query.mapView = {
+              projection: view.getProjection().getCode(),
+              center: view.getCenter(),
+              zoom: view.getZoom(),
+              minZoom: view.getMinZoom(),
+              maxZoom: view.getMaxZoom(),
+              extent: view.get("extent"),
             };
-            query.mapSettings.mapView = mapRef.current.getViewInfo();
             break;
         }
       }
@@ -265,7 +228,7 @@ export default function OceanNavigator({}) {
       break;
 
     case "presetFeatures":
-      modalBodyContent = <PredefinedFeaturesWindow handleClose={closeModal}/>;
+      modalBodyContent = <PredefinedFeaturesWindow handleClose={closeModal} />;
       modalTitle = "Preset Features";
       break;
     case "editFeatures":
@@ -360,7 +323,7 @@ export default function OceanNavigator({}) {
         updateUI={updateUI}
         compareDatasets={compareDatasets}
         action={action}
-        toggleCompare={()=>setCompareDatasets((prevCompare) => !prevCompare)}
+        toggleCompare={() => setCompareDatasets((prevCompare) => !prevCompare)}
         showCompare={true}
         show={showOverlays}
       />
@@ -373,7 +336,6 @@ export default function OceanNavigator({}) {
         dataset0={dataset0}
         dataset1={dataset1}
         mapSettings={mapSettings}
-        names={names}
         updateDataset0={updateDataset0}
         updateDataset1={updateDataset1}
         subquery={subquery}

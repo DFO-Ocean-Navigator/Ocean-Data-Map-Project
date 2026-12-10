@@ -1,9 +1,16 @@
-import { createContext, useCallback, useMemo, useState } from "react";
-import GeoJSON from "ol/format/GeoJSON";
+import {
+  createContext,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
+import View from "ol/View.js";
 import { transform } from "ol/proj";
 import Point from "ol/geom/Point.js";
 import LineString from "ol/geom/LineString.js";
 import Polygon from "ol/geom/Polygon.js";
+import GeoJSON from "ol/format/GeoJSON";
 
 import { MAP_DEFAULTS } from "../components/Defaults.js";
 import {
@@ -21,6 +28,7 @@ export function MapProvider({ children }) {
   const [map0, setMap0] = useState();
   const [map1, setMap1] = useState();
   const [view, setView] = useState();
+  const [initQuery, setInitQuery] = useState();
 
   const [mapSettings, setMapSettings] = useState({
     projection: "EPSG:3857",
@@ -35,6 +43,21 @@ export function MapProvider({ children }) {
   const [obsDrawType, setObsDrawType] = useState("Point");
 
   const [plotFeatures, setPlotFeatures] = useState([]);
+
+  const initMap = useCallback((query) => {
+    setInitQuery(query);
+  }, []);
+
+  const updateMapView = useCallback(
+    (props) => {
+      const newView = new View(props);
+      setView(newView);
+
+      if (map0) map0.setView(newView);
+      if (map1) map1.setView(newView);
+    },
+    [map0, map1, view],
+  );
 
   const updateMapSettings = useCallback((key, value) => {
     setMapSettings((prevMapSettings) => ({
@@ -65,8 +88,8 @@ export function MapProvider({ children }) {
     [map0],
   );
 
-  const getUserFeatures = useCallback(
-    (featureId = null) => {
+  const getMapFeatures = useCallback(
+    ({ classFilter = null, featureId = null, formatCoords = true }) => {
       const source = getFeatureSource();
       const select = getSelectInteraction();
 
@@ -77,9 +100,10 @@ export function MapProvider({ children }) {
         ? [source.getFeatureById(featureId)]
         : source.getFeatures();
 
-      features = features.filter(
-        (feature) => feature.get("class") === "user-added",
-      );
+      if (classFilter)
+        features = features.filter(
+          (feature) => feature.get("class") === "user-added",
+        );
 
       features = features.map((feature) => {
         if (selectedIds.includes(feature.getId())) {
@@ -97,9 +121,10 @@ export function MapProvider({ children }) {
         featureProjection: mapSettings.projection,
       });
 
-      featureObject.features.map((feature) =>
-        formatFeatureCoordinateArray(feature),
-      );
+      if (formatCoords)
+        featureObject.features.map((feature) =>
+          formatFeatureCoordinateArray(feature),
+        );
 
       return featureObject.features;
     },
@@ -257,11 +282,14 @@ export function MapProvider({ children }) {
   );
 
   const addMapFeature = useCallback(
-    (featureObject) => {
+    (featureObject, projection = mapSettings.projection) => {
       const source = getFeatureSource();
       if (!source) return;
 
-      const feature = new GeoJSON().readFeatures(featureObject)[0];
+      const feature = new GeoJSON().readFeatures(featureObject, {
+        dataProjection: "EPSG:4326",
+        featureProjection: projection,
+      })[0];
 
       source.addFeature(feature);
 
@@ -318,13 +346,41 @@ export function MapProvider({ children }) {
     [map0, map1, getFeatureSource, getSelectInteraction],
   );
 
+  useEffect(() => {
+    const source = getFeatureSource();
+
+    if (!source || !initQuery) return;
+
+    if (initQuery.mapSettings) setMapSettings(initQuery.mapSettings);
+
+    if (initQuery.mapView) updateMapView(initQuery.mapView);
+
+    const features = initQuery.mapFeatures ?? [];
+    for (let feature of features) {
+      addMapFeature(feature, initQuery.mapSettings.projection);
+    }
+
+    if (initQuery.plotFeatures) setPlotFeatures(initQuery.plotFeatures);
+
+    setInitQuery();
+  }, [initQuery, getFeatureSource]);
+
   const instancesValue = useMemo(
-    () => ({ map0, setMap0, map1, setMap1, view, setView }),
-    [map0, map1, view],
+    () => ({
+      map0,
+      setMap0,
+      map1,
+      setMap1,
+      view,
+      setView,
+      updateMapView,
+      initMap,
+    }),
+    [map0, map1, view, updateMapView, initMap],
   );
 
   const settingsValue = useMemo(
-    () => ({ mapSettings, updateMapSettings }),
+    () => ({ mapSettings, setMapSettings, updateMapSettings }),
     [mapSettings, updateMapSettings],
   );
 
@@ -351,7 +407,7 @@ export function MapProvider({ children }) {
       loadMapFeatures,
       setPlotFeatures,
       addPlotFeatures,
-      getUserFeatures,
+      getMapFeatures,
       addMapFeature,
       removeMapFeature,
       removeLastUserFeature,
@@ -365,7 +421,7 @@ export function MapProvider({ children }) {
       loadMapFeatures,
       setPlotFeatures,
       addPlotFeatures,
-      getUserFeatures,
+      getMapFeatures,
       addMapFeature,
       removeMapFeature,
       removeLastUserFeature,

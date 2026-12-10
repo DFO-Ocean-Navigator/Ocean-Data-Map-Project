@@ -89,12 +89,12 @@ proj3031.setWorldExtent([-180.0, -90.0, 180.0, 0.0]);
 proj3031.setExtent(MAP_EXTENT["EPSG:3031"]);
 
 export default function MapContainer({ dataset0, dataset1, compareDatasets }) {
-  const { map0, setMap0, map1, setMap1, view, setView } =
+  const { map0, setMap0, map1, setMap1, view, setView, updateMapView } =
     useContext(MapInstancesContext);
   const { mapSettings } = useContext(MapSettingsContext);
 
   useEffect(() => {
-    const newView = new View({
+    updateMapView({
       center: transform(
         DEF_CENTER[mapSettings.projection],
         "EPSG:4326",
@@ -106,7 +106,6 @@ export default function MapContainer({ dataset0, dataset1, compareDatasets }) {
       maxZoom: MAX_ZOOM[mapSettings.projection],
       extent: MAP_EXTENT[mapSettings.projection],
     });
-    setView(newView);
   }, []);
 
   useEffect(() => {
@@ -153,8 +152,6 @@ export default function MapContainer({ dataset0, dataset1, compareDatasets }) {
 
     setView(newView);
 
-    if (map0) map0.setView(newView);
-    if (map1) map1.setView(newView);
   }, [view, mapSettings.projection, map0, map1]);
 
   useEffect(() => {

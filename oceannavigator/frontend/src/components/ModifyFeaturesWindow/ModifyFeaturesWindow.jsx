@@ -17,7 +17,7 @@ export default function ModifyFeaturesWindow({ handleClose }) {
   const fileInput = useRef(null);
 
   const {
-    getUserFeatures,
+    getMapFeatures,
     updateSelectedFeatures,
     addMapFeature,
     removeMapFeature,
@@ -27,7 +27,7 @@ export default function ModifyFeaturesWindow({ handleClose }) {
   const { t } = useTranslation();
 
   useEffect(() => {
-    const featureObjs = getUserFeatures();
+    const featureObjs = getMapFeatures({classFIlter:"user-added"});
     setFeatures(featureObjs);
   }, []);
 
