@@ -1,19 +1,45 @@
 import Overlay from "ol/Overlay.js";
+import { createPlotData } from "./utils";
 
 export class AnnotationOverlay extends Overlay {
-  constructor(text, position, linkedOverlay = null) {
+  constructor({
+    text,
+    position,
+    type = "point",
+    feature = null,
+    projection = null,
+    lineDistance = null,
+    polygonArea = null,
+    id = null,
+    linkedOverlay = null,
+    removeFeatures = null,
+  }) {
+    if (type === "lineString" && feature) {
+      position = feature.getGeometry().getCoordinateAt(0.5);
+      const meters = createPlotData([feature], projection).distance;
+      lineDistance = `Distance: ${(meters / 1000).toFixed(2)} km`;
+    }
+
+    if (type === "Polygon" && feature) {
+      position = feature.getGeometry().getInteriorPoint().getCoordinates();
+      const area = createPlotData([feature], projection).area;
+      polygonArea = `Area: ${area} km²`;
+    }
     const element = document.createElement("div");
     element.className = "annotation-container";
     element.innerHTML = `
       <div class="annotation-box">
         <button class="annotation-close">×</button>
         <div class="annotation-text">${text}</div>
+         ${type === "lineString" ? `<div class="annotation-text">${lineDistance}</div>` : ""}
+         ${type === "Polygon" ? `<div class="annotation-text">${polygonArea}</div>` : ""}
         <div class="annotation-arrow arrow-0"></div>
       </div>
     `;
 
     super({
-      id: `annotation_${Date.now()}_${Math.random().toString(36).slice(2)}`,
+      id:
+        id || `annotation_${Date.now()}_${Math.random().toString(36).slice(2)}`,
       element,
       position,
       positioning: "bottom-center",
@@ -23,6 +49,10 @@ export class AnnotationOverlay extends Overlay {
     this.text = text;
     this.linkedOverlay = linkedOverlay;
     this.arrowDirection = 0;
+    this.lineDistance = lineDistance;
+    this.polygonArea = polygonArea;
+    this.removeFeatures = removeFeatures;
+    this.type = type;
 
     // Cache DOM elements
     this.box = element.querySelector(".annotation-box");
@@ -31,8 +61,10 @@ export class AnnotationOverlay extends Overlay {
 
     // Single event listener
     this.handleEvents = this.handleEvents.bind(this);
-    element.addEventListener("mousedown", this.handleEvents);
     element.addEventListener("click", this.handleEvents);
+
+    if (type === "point")
+      element.addEventListener("mousedown", this.handleEvents);
   }
 
   handleEvents(e) {
@@ -43,7 +75,7 @@ export class AnnotationOverlay extends Overlay {
       return;
     }
 
-    if (type === "click" && !this.isDragging) {
+    if (type === "click" && !this.isDragging && this.type === "point") {
       this.rotateArrow();
     } else if (type === "mousedown") {
       this.startDrag(e);
@@ -106,11 +138,16 @@ export class AnnotationOverlay extends Overlay {
   }
 
   linkOverlay(map) {
-    this.linkedOverlay = new AnnotationOverlay(
-      this.text,
-      this.getPosition(),
-      this,
-    );
+    this.linkedOverlay = new AnnotationOverlay({
+      type: this.type,
+      text: this.text,
+      position: this.getPosition(),
+      lineDistance: this.lineDistance,
+      polygonArea: this.polygonArea,
+      id: this.getId(),
+      linkedOverlay: this,
+      removeFeatures: this.removeFeatures,
+    });
     this.linkedOverlay.arrowDirection = this.arrowDirection;
     this.updateArrow(
       this.linkedOverlay.getElement().querySelector(".annotation-arrow"),
@@ -130,9 +167,11 @@ export class AnnotationOverlay extends Overlay {
     const map = this.getMap();
     if (map) {
       map.removeOverlay(this);
+      this.removeFeatures([this.id]);
     }
     if (this.linkedOverlay) {
       this.linkedOverlay.getMap()?.removeOverlay(this.linkedOverlay);
+      this.linkedOverlay.getMap()?.removeFeatures([this.linkedOverlay.id]);
     }
 
     this.cleanup();
