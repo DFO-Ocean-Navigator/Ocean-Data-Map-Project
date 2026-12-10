@@ -38,8 +38,8 @@ export default function DatasetPanel({
   mountedDataset,
   showTimeSlider,
   compareDatasets,
-  showCompare,
-  action,
+  toggleCompare = null,
+  showCompare
 }) {
   const [dataset, setDataset] = useState(mountedDataset);
   const [loading, setLoading] = useState(true);
@@ -301,9 +301,7 @@ export default function DatasetPanel({
       id="custom-switch"
       label={t("Compare Datasets")}
       checked={compareDatasets}
-      onChange={() => {
-        action("toggleCompare");
-      }}
+      onChange={() => toggleCompare()}
     />
   ) : null;
 

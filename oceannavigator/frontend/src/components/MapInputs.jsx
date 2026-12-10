@@ -23,6 +23,7 @@ export default function MapInputs({
   updateUI,
   compareDatasets,
   action,
+  toggleCompare,
   showCompare,
   show,
 }) {
@@ -74,11 +75,11 @@ export default function MapInputs({
               mountedDataset={dataset0}
               onUpdate={updateDataset0}
               mapSettings={mapSettings}
-              action={action}
               horizontalLayout={true}
               showTimeSlider={!compareDatasets}
               showCompare={showCompare}
               compareDatasets={compareDatasets}
+              toggleCompare={toggleCompare}
               datasetSearch={true}
             />
             {showCompare ? hideDataSwitch : null}

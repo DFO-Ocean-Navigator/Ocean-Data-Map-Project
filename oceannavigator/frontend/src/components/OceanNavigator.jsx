@@ -107,7 +107,6 @@ export default function OceanNavigator({}) {
                 }
               }, 1000);
               break;
-
             case "mapView":
               setMapView(query.mapView);
           }
@@ -120,22 +119,8 @@ export default function OceanNavigator({}) {
 
   const action = (name, arg, arg2) => {
     switch (name) {
-      case "resetMap":
-        mapRef.current.resetMap();
-        mapRef.current.selectFeatures([]);
-        setPlotData([]);
-        setSelectedFeatureIds([]);
-        if (uiSettings.showDrawingTools) {
-          mapRef.current.startFeatureDraw();
-        }
-        queryClient.removeQueries({ queryKey: ["plotImage"] });
-        break;
-
       case "drawObsPoint":
         mapRef.current.drawObsPoint();
-        break;
-      case "drawObsArea":
-        mapRef.current.drawObsArea();
         break;
       case "setObsArea":
         if (arg) {
@@ -147,9 +132,6 @@ export default function OceanNavigator({}) {
         if (arg) {
           setObservationQuery(arg);
         }
-        break;
-      case "class4Type":
-        setClass4Type(arg);
         break;
       case "toggleCompare":
         setCompareDatasets((prevCompare) => !prevCompare);
@@ -378,6 +360,7 @@ export default function OceanNavigator({}) {
         updateUI={updateUI}
         compareDatasets={compareDatasets}
         action={action}
+        toggleCompare={()=>setCompareDatasets((prevCompare) => !prevCompare)}
         showCompare={true}
         show={showOverlays}
       />
