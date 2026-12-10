@@ -88,31 +88,30 @@ var proj3031 = getProjection("EPSG:3031");
 proj3031.setWorldExtent([-180.0, -90.0, 180.0, 0.0]);
 proj3031.setExtent(MAP_EXTENT["EPSG:3031"]);
 
-export default function MapContainer({
-  dataset0,
-  dataset1,
-  compareDatasets,
-}) {
-  const { map0, setMap0, map1, setMap1 } = useContext(MapInstancesContext);
+export default function MapContainer({ dataset0, dataset1, compareDatasets }) {
+  const { map0, setMap0, map1, setMap1, view, setView } =
+    useContext(MapInstancesContext);
   const { mapSettings } = useContext(MapSettingsContext);
 
-  const [view, setView] = useState(
-    () =>
-      new View({
-        center: transform(
-          DEF_CENTER[mapSettings.projection],
-          "EPSG:4326",
-          mapSettings.projection,
-        ),
-        projection: mapSettings.projection,
-        zoom: DEF_ZOOM[mapSettings.projection],
-        minZoom: MIN_ZOOM[mapSettings.projection],
-        maxZoom: MAX_ZOOM[mapSettings.projection],
-        extent: MAP_EXTENT[mapSettings.projection],
-      }),
-  );
+  useEffect(() => {
+    const newView = new View({
+      center: transform(
+        DEF_CENTER[mapSettings.projection],
+        "EPSG:4326",
+        mapSettings.projection,
+      ),
+      projection: mapSettings.projection,
+      zoom: DEF_ZOOM[mapSettings.projection],
+      minZoom: MIN_ZOOM[mapSettings.projection],
+      maxZoom: MAX_ZOOM[mapSettings.projection],
+      extent: MAP_EXTENT[mapSettings.projection],
+    });
+    setView(newView);
+  }, []);
 
   useEffect(() => {
+    if (!view) return;
+
     const currentProj = view.getProjection();
     const newProjCode = mapSettings.projection;
 

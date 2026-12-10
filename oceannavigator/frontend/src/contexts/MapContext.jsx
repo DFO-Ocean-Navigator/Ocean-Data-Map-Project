@@ -20,6 +20,7 @@ export const MapFeaturesContext = createContext(null);
 export function MapProvider({ children }) {
   const [map0, setMap0] = useState();
   const [map1, setMap1] = useState();
+  const [view, setView] = useState();
 
   const [mapSettings, setMapSettings] = useState({
     projection: "EPSG:3857",
@@ -277,12 +278,12 @@ export function MapProvider({ children }) {
   const removeMapFeature = useCallback(
     (featureId) => {
       const source = getFeatureSource();
-      if (!source || ! featureId) return;
+      if (!source || !featureId) return;
 
       if (featureId) {
         const target = source.getFeatureById(featureId);
         if (target) source.removeFeature(target);
-      } 
+      }
     },
     [getFeatureSource],
   );
@@ -318,8 +319,8 @@ export function MapProvider({ children }) {
   );
 
   const instancesValue = useMemo(
-    () => ({ map0, setMap0, map1, setMap1 }),
-    [map0, map1],
+    () => ({ map0, setMap0, map1, setMap1, view, setView }),
+    [map0, map1, view],
   );
 
   const settingsValue = useMemo(
