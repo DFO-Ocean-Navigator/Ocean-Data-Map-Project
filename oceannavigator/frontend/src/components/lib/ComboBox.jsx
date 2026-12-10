@@ -19,7 +19,7 @@ export default function ComboBox({
 }) {
   const [showHelp, setShowHelp] = useState(false);
 
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
 
   let optionsData = [...options];
   includeNone && optionsData.unshift({ id: "", value: t("None") });

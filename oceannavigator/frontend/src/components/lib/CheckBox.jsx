@@ -4,7 +4,7 @@ import Form from "react-bootstrap/Form";
 import { useTranslation } from "react-i18next";
 
 export default function CheckBox({ id, title, checked, onUpdate }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
 
   const handleChange = (e) => {
     onUpdate(id, e.target.checked);

@@ -18,7 +18,7 @@ export default function ContourSelector({
   const auto = state.levels === "auto";
   const [typingTimeout, setTypingTimeout] = useState(null);
 
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
 
   const colormaps = useGetColormaps();
   const variables = useGetDatasetVariables(dataset);

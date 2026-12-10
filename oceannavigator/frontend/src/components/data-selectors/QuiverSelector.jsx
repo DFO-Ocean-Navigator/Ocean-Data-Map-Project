@@ -17,7 +17,7 @@ export default function QuiverSelector({
   horizontalLayout,
   enabled = true,
 }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
 
   const quiverVariables = useGetDatasetVariables(dataset, enabled, true);
 
@@ -55,6 +55,7 @@ export default function QuiverSelector({
         onChange={updateQuiver}
         selected={dataset.quiverVariable}
         horizontalLayout={horizontalLayout}
+        alwaysShow
       />
 
       <Form.Label className="quiver-slider-label">Quiver Density</Form.Label>
