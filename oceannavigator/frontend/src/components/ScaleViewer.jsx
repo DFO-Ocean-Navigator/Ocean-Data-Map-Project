@@ -17,7 +17,7 @@ function ScaleViewer({
   const [defaultScale, setDefaultScale] = useState(dataset.variable.scale);
   const [expanded, setExpanded] = useState(false);
 
-  let isCategorical = dataset.variable.is_categorical;
+  let categorical = dataset.variable.categorical;
   let datasetId,
     variable,
     scale = null;
@@ -25,12 +25,12 @@ function ScaleViewer({
   if (mapSettings.hideDataLayer && mapSettings.basemap == "topo") {
     datasetId = "basemap";
     variable = "onav_topo";
-    isCategorical = true;
+    categorical = true;
   } else if (mapSettings.hideDataLayer && mapSettings.basemap == "lithology") {
     datasetId = "seafloor_lithology";
     variable = "lithology";
     scale = "1,13";
-    isCategorical = true;
+    categorical = true;
   } else {
     datasetId = dataset.id;
     variable = dataset.variable.id;
@@ -56,7 +56,7 @@ function ScaleViewer({
   };
 
   const rangeControl =
-    !isCategorical && expanded ? (
+    !categorical && expanded ? (
       <ColormapRange
         id="variable_scale"
         state={dataset.variable.scale}
@@ -70,7 +70,7 @@ function ScaleViewer({
       />
     ) : null;
 
-  const expandIcon = !isCategorical ? (
+  const expandIcon = !categorical ? (
     expanded ? (
       <ChevronLeft className="expand-icon" onClick={handleExpand} />
     ) : (
@@ -83,7 +83,7 @@ function ScaleViewer({
       <img
         className="scale-image"
         src={scaleImage.data}
-        onClick={isCategorical ? null : handleExpand}
+        onClick={categorical ? null : handleExpand}
       />
     ) : (
       <Spinner animation="border" variant="primary" />
