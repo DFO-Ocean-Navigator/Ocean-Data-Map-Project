@@ -56,7 +56,7 @@ export default function variableSelector({
       }
 
       const only2d = variables.data.every((v) => v.two_dimensional === true);
-      if (dataset?.twoDimensional !== only2d) {
+      if (dataset?.only2d !== only2d) {
         updateDataset("only2d", only2d);
       }
     }

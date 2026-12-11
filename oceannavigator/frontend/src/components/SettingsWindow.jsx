@@ -16,6 +16,12 @@ const BASEMAPS = [
       "Combined OpenStreetMap natural feature boundaries and from ETOPO 2024 15 Arc-Second Global Relief Model topographical Data. NCEI, NESDIR, NOAA, U.S. Department of Commerce.",
   },
   {
+    id: "lithology",
+    value: "EarthByte Seafloor Lithology v1.0",
+    attribution:
+      "EarthByte Group, School of Geosciences, University of Sydney.",
+  },  
+  {
     id: "ocean",
     value: "Esri Ocean Basemap",
     attribution:

@@ -145,7 +145,7 @@ export default function LineWindow(props) {
     <Card id="global_settings" variant="primary">
       <Card.Header>{t("Global Settings")}</Card.Header>
       <Card.Body>
-        {!props.dataset0.variable.data_categories && (
+        {!props.dataset0.variable.categorical && (
           <CheckBox
             id="dataset_compare"
             checked={props.compareDatasets}
