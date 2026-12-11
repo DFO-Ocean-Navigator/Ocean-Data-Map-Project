@@ -38,8 +38,7 @@ export default function DatasetPanel({
   mountedDataset,
   showTimeSlider,
   compareDatasets,
-  showCompare,
-  action,
+  toggleCompare = null,
 }) {
   const [dataset, setDataset] = useState(mountedDataset);
   const [loading, setLoading] = useState(true);
@@ -162,6 +161,8 @@ export default function DatasetPanel({
   const applySearchFilters = (filteredDataset) => {
     setDataset({ ...dataset, ...filteredDataset });
   };
+
+  const showCompare = toggleCompare !== null;
 
   let variableSelector = showVariableSelector ? (
     <VariableSelector
@@ -301,9 +302,7 @@ export default function DatasetPanel({
       id="custom-switch"
       label={t("Compare Datasets")}
       checked={compareDatasets}
-      onChange={() => {
-        action("toggleCompare");
-      }}
+      onChange={() => toggleCompare()}
     />
   ) : null;
 
@@ -418,7 +417,6 @@ DatasetPanel.propTypes = {
   showTimeSlider: PropTypes.bool,
   disableTimeSelector: PropTypes.bool,
   compareDatasets: PropTypes.bool,
+  toggleCompare: PropTypes.func,
   showSearchBtn: PropTypes.bool,
-  showCompare: PropTypes.bool,
-  action: PropTypes.func,
 };

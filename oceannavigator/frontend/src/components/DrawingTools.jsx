@@ -1,11 +1,19 @@
-import React from "react";
+import React, { useContext } from "react";
 import { Button, ToggleButton } from "react-bootstrap";
 import { faRotateLeft } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-
 import { useTranslation } from "react-i18next";
 
+import {
+  MapToolsContext,
+  MapFeaturesContext,
+} from "../contexts/MapContext";
+
 export default function DrawingTools(props) {
+  const { setDrawActive, drawFeatureType, setDrawFeatureType } =
+    useContext(MapToolsContext);
+  const { removeLastUserFeature, clearMapFeatures } =
+    useContext(MapFeaturesContext);
   const { t } = useTranslation();
 
   const radios = [
@@ -16,20 +24,20 @@ export default function DrawingTools(props) {
 
   const handleRadio = (e) => {
     let type = e.currentTarget.value;
-    props.action("featureType", type);
+    setDrawFeatureType(type);
   };
 
   const handleClear = () => {
-    props.action("clearFeatures");
+    clearMapFeatures();
   };
 
   const handleUndo = () => {
-    props.action("undoMapFeature");
+    removeLastUserFeature();
   };
 
   const handleClose = () => {
     props.updateUI({ showDrawingTools: false });
-    props.action("stopFeatureDraw");
+    setDrawActive(false);
   };
 
   return (
@@ -43,7 +51,7 @@ export default function DrawingTools(props) {
             type="radio"
             name="radio"
             value={radio.value}
-            checked={props.featureType === radio.value}
+            checked={drawFeatureType === radio.value}
             onChange={handleRadio}
           >
             {radio.name}

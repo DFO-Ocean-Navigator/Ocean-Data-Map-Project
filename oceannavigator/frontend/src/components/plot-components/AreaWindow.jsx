@@ -16,20 +16,33 @@ import { useGetColormaps } from "../../remote/queries.js";
 
 import { useTranslation } from "react-i18next";
 
-export default function AreaWindow(props) {
+export default function AreaWindow({
+  dataset0,
+  dataset1,
+  feature,
+  mapSettings,
+  names,
+  updateDataset0,
+  updateDataset1,
+  init,
+  action,
+  compareDatasets,
+  setCompareDatasets,
+  swapViews,
+}) {
   // UI state
   const [currentTab, setCurrentTab] = useState(1);
 
   // Scale settings
   const [scale, setScale] = useState("auto");
-  const [autoScale, setAutoScale] = useState(props.init?.autoScale ?? true);
+  const [autoScale, setAutoScale] = useState(init?.autoScale ?? true);
 
   // Colormap settings
   const [leftColormap, setLeftColormap] = useState(
-    props.init?.leftColormap || "default",
+    init?.leftColormap || "default",
   );
   const [diffColormap, setDiffColormap] = useState(
-    props.init?.colormap_diff || "default",
+    init?.colormap_diff || "default",
   );
 
   // Plot settings
@@ -40,13 +53,11 @@ export default function AreaWindow(props) {
   // Map settings
   const [showArea, setShowArea] = useState(true);
   const [bathymetry, setBathymetry] = useState(true);
-  const [surfaceVariable, setSurfaceVariable] = useState(
-    props.init?.surfacevariable || "none",
-  );
+
 
   // Feature settings
   const [quiver, setQuiver] = useState(
-    props.init?.quiver ?? {
+    init?.quiver ?? {
       variable: "none",
       magnitude: "length",
       colormap: "default",
@@ -54,7 +65,7 @@ export default function AreaWindow(props) {
   );
 
   const [contour, setContour] = useState(
-    props.init?.contour ?? {
+    init?.contour ?? {
       variable: "none",
       colormap: "default",
       levels: "auto",
@@ -68,18 +79,18 @@ export default function AreaWindow(props) {
   const colormaps = useGetColormaps();
 
   useEffect(() => {
-    if (!props.init) return;
-    setDiffColormap(props.init.colormap_diff);
-    setPlotSize(props.init.size);
-    setPlotDpi(props.init.dpi);
-    setPlotTitle(props.init.plotTitle);
-    setShowArea(props.init.showarea);
-    setBathymetry(props.init.bathymetry);
-  }, [props.init]);
+    if (!init) return;
+    setDiffColormap(init.colormap_diff);
+    setPlotSize(init.size);
+    setPlotDpi(init.dpi);
+    setPlotTitle(init.plotTitle);
+    setShowArea(init.showarea);
+    setBathymetry(init.bathymetry);
+  }, [init]);
   // Sync scale when dataset0.variable changes
   useEffect(() => {
     if (!autoScale) {
-      setScale(props.init?.scale ?? props.dataset0.variable.scale);
+      setScale(init?.scale ?? dataset0.variable.scale);
     }
   }, []);
 
@@ -96,17 +107,17 @@ export default function AreaWindow(props) {
       ? autoScale
         ? "auto"
         : [-10, 10]
-      : props.dataset0.variable.scale;
+      : dataset0.variable.scale;
     setScale(newScale);
-    props.setCompareDatasets(checked);
+    setCompareDatasets(checked);
   };
 
   const toggleAutoScale = () => {
     let newScale = "auto";
     if (autoScale) {
-      newScale = props.compareDatasets
+      newScale = compareDatasets
         ? [-10, 10]
-        : props.dataset0.variable.scale;
+        : dataset0.variable.scale;
     }
     setScale(newScale);
     setAutoScale((p) => !p);
@@ -141,10 +152,10 @@ export default function AreaWindow(props) {
     <Card variant="primary">
       <Card.Header>{t("Area Settings")}</Card.Header>
       <Card.Body className="global-settings-card">
-        {!props.dataset0.variable.data_categories && (
+        {!dataset0.variable.data_categories && (
           <CheckBox
             id="dataset_compare"
-            checked={props.compareDatasets}
+            checked={compareDatasets}
             onUpdate={(_, checked) => compareChanged(checked)}
             title={t("Compare Datasets")}
           />
@@ -153,16 +164,16 @@ export default function AreaWindow(props) {
         {/* Displays Options for Compare Datasets */}
         {/* <Button
           variant="default"
-          style={{ display: props.compareDatasets ? "block" : "none" }}
-          onClick={props.swapViews}
+          style={{ display: compareDatasets ? "block" : "none" }}
+          onClick={swapViews}
         >
           {t("Swap Views")}
         </Button> */}
-        {!props.dataset0.variable.data_categories && (
+        {!dataset0.variable.data_categories && (
           <>
             <Form.Check
               type="checkbox"
-              id={props.id + "_auto"}
+              id={id + "_auto"}
               checked={autoScale}
               onChange={toggleAutoScale}
               label={"Auto Range"}
@@ -176,7 +187,7 @@ export default function AreaWindow(props) {
             )}
           </>
         )}
-        {props.compareDatasets && !autoScale && (
+        {compareDatasets && !autoScale && (
           <ComboBox
             id="colormap_diff"
             selected={diffColormap}
@@ -208,7 +219,7 @@ export default function AreaWindow(props) {
           id="quiver"
           state={quiver}
           onUpdate={handleQuiverUpdate}
-          dataset={props.dataset0}
+          dataset={dataset0}
           title={t("Arrows")}
         >
           {t("arrows_help")}
@@ -219,7 +230,7 @@ export default function AreaWindow(props) {
           id="contour"
           state={contour}
           onUpdate={handleContourUpdate}
-          dataset={props.dataset0}
+          dataset={dataset0}
           title={t("Additional Contours")}
         >
           {t("contour_help")}
@@ -236,26 +247,26 @@ export default function AreaWindow(props) {
   const subsetPanel = (
     <SubsetPanel
       id="SubsetPanel"
-      dataset={props.dataset0}
-      area={props.plotData.coordinates}
+      dataset={dataset0}
+      area={feature.geometry.coordinates}
     />
   );
 
   const datasetCard = (
     <Card id="left_map" variant="primary">
       <Card.Header>
-        {props.compareDatasets ? t("Left Map (Anchor)") : t("Main Map")}
+        {compareDatasets ? t("Left Map (Anchor)") : t("Main Map")}
       </Card.Header>
       <Card.Body className="global-settings-card">
         <DatasetPanel
           id="area-window-dataset0-panel"
-          onUpdate={props.updateDataset0}
+          onUpdate={updateDataset0}
           showQuiverSelector={false}
           showVariableRange={false}
-          mapSettings={props.mapSettings}
-          mountedDataset={props.dataset0}
+          mapSettings={mapSettings}
+          mountedDataset={dataset0}
         />
-        {!props.compareDatasets && (
+        {!compareDatasets && (
           <ComboBox
             key="leftColormap"
             id="leftColormap"
@@ -273,17 +284,17 @@ export default function AreaWindow(props) {
     </Card>
   );
 
-  const compareDatasetCard = props.compareDatasets && (
+  const compareDatasetCard = compareDatasets && (
     <Card id="right_map" variant="primary">
       <Card.Header>{t("Right Map")}</Card.Header>
       <Card.Body className="global-settings-card">
         <DatasetPanel
           id="area-window-dataset1-panel"
-          onUpdate={props.updateDataset1}
+          onUpdate={updateDataset1}
           showQuiverSelector={false}
           showVariableRange={false}
-          mapSettings={props.mapSettings}
-          mountedDataset={props.dataset1}
+          mapSettings={mapSettings}
+          mountedDataset={dataset1}
         />
       </Card.Body>
     </Card>
@@ -293,43 +304,43 @@ export default function AreaWindow(props) {
   let content = null;
   if (currentTab === 1) {
     const area =
-      typeof props.plotData.coordinates[0] === "string"
-        ? [props.plotData.coordinates[0]]
+      typeof feature.geometry.coordinates[0] === "string"
+        ? [feature.geometry.coordinates[0]]
         : [
             {
-              polygons: [props.plotData.coordinates],
+              polygons: [feature.geometry.coordinates],
               innerrings: [],
               name: "",
             },
           ];
 
     const plotQuery = {
-      dataset: props.dataset0.id,
+      dataset: dataset0.id,
       scale: scale.toString(),
-      name: props.names[0],
+      name: names[0],
       plotTitle: plotTitle,
-      colormap: props.compareDatasets
+      colormap: compareDatasets
         ? diffColormap.toString()
         : leftColormap.toString(),
-      time: props.dataset0.time.id,
+      time: dataset0.time.id,
       area,
-      depth: props.dataset0.depth,
+      depth: dataset0.depth,
       bathymetry: bathymetry,
       quiver,
       contour,
       showarea: showArea,
-      variable: props.dataset0.variable.id,
-      projection: props.mapSettings.projection,
-      interp: props.mapSettings.interpType,
-      radius: props.mapSettings.interpRadius,
-      neighbours: props.mapSettings.interpNeighbours,
-      ...(props.compareDatasets &&
-        props.dataset1.time.id > 0 && {
+      variable: dataset0.variable.id,
+      projection: mapSettings.projection,
+      interp: mapSettings.interpType,
+      radius: mapSettings.interpRadius,
+      neighbours: mapSettings.interpNeighbours,
+      ...(compareDatasets &&
+        dataset1.time.id > 0 && {
           compare_to: {
-            dataset: props.dataset1.id,
-            variable: props.dataset1.variable.id,
-            time: props.dataset1.time.id,
-            depth: props.dataset1.depth,
+            dataset: dataset1.id,
+            variable: dataset1.variable.id,
+            time: dataset1.time.id,
+            depth: dataset1.depth,
             scale: "auto",
             scale_diff: scale?.toString(),
             colormap_diff: diffColormap.toString(),
@@ -349,7 +360,6 @@ export default function AreaWindow(props) {
       plotTitle,
       showarea: showArea,
       bathymetry,
-      surfacevariable: surfaceVariable,
       quiver,
       contour,
     };
@@ -359,8 +369,8 @@ export default function AreaWindow(props) {
         plotType="map"
         query={plotQuery}
         permlink_subquery={permlink_subquery}
-        featureId={props.plotData.id}
-        action={props.action}
+        featureId={feature.id}
+        action={action}
         size={plotSize}
         dpi={plotDpi}
       />
@@ -394,7 +404,7 @@ export default function AreaWindow(props) {
 }
 
 AreaWindow.propTypes = {
-  plotData: PropTypes.object.isRequired,
+  feature: PropTypes.object.isRequired,
   generatePermLink: PropTypes.func,
   dataset1: PropTypes.object.isRequired,
   compareDatasets: PropTypes.bool,

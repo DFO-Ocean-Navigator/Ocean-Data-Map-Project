@@ -1,5 +1,7 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { Accordion, Button, Card, Nav, Row, Col, Form } from "react-bootstrap";
+import { getDistance } from "ol/sphere";
+
 import PlotImage from "./PlotImage.jsx";
 import ComboBox from "../lib/ComboBox.jsx";
 import ColormapRange from "../ColormapRange.jsx";
@@ -19,7 +21,21 @@ import {
 
 import { useTranslation } from "react-i18next";
 
-export default function LineWindow(props) {
+export default function LineWindow({
+  dataset0,
+  dataset1,
+  feature,
+  mapSettings,
+  names,
+  onUpdate,
+  updateDataset0,
+  updateDataset1,
+  init,
+  action,
+  compareDatasets,
+  setCompareDatasets,
+  swapViews,
+}) {
   // UI state
 
   const only2d = props.dataset0?.only2d || props.dataset1?.only2d;
@@ -28,61 +44,64 @@ export default function LineWindow(props) {
   );
 
   // Scale settings
-  const [autoScale, setAutoScale] = useState(props.init?.autoScale ?? true);
-  const [scaleDiff, setScaleDiff] = useState(props.init?.scale_diff || "auto");
+  const [autoScale, setAutoScale] = useState(init?.autoScale ?? true);
+  const [scaleDiff, setScaleDiff] = useState(init?.scale_diff || "auto");
 
   // Colormap settings
-  const [mainColormap, setMainColormap] = useState(
-    props.init?.colormap || "default",
-  );
+  const [mainColormap, setMainColormap] = useState(init?.colormap || "default");
   const [rightColormap, setRightColormap] = useState(
-    props.init?.colormap_right || "default",
+    init?.colormap_right || "default",
   );
   const [diffColormap, setDiffColormap] = useState(
-    props.init?.colormap_diff || "default",
+    init?.colormap_diff || "default",
   );
 
   // Plot settings
-  const [plotSize, setPlotSize] = useState(props.init?.size || "10x7");
-  const [plotDpi, setPlotDpi] = useState(props.init?.dpi || 144);
+  const [plotSize, setPlotSize] = useState(init?.size || "10x7");
+  const [plotDpi, setPlotDpi] = useState(init?.dpi || 144);
   const [plotTitles, setPlotTitles] = useState(
-    props.init?.plotTitles || Array(2).fill(""),
+    init?.plotTitles || Array(2).fill(""),
   );
 
   // Map and display settings
-  const [showMap, setShowMap] = useState(props.init?.showmap ?? true);
+  const [showMap, setShowMap] = useState(init?.showmap ?? true);
   const [surfaceVariable, setSurfaceVariable] = useState(
-    props.init?.surfacevariable || "none",
+    init?.surfacevariable || "none",
   );
   const [selectedPlots, setSelectedPlots] = useState(
-    props.init?.selectedPlots || [0, 1, 1],
+    init?.selectedPlots || [0, 1, 1],
   );
 
   // Transect-specific settings
-  const [linearThresh, setLinearThresh] = useState(
-    props.init?.linearthresh || false,
-  );
-  const [depthLimit, setDepthLimit] = useState(
-    props.init?.depth_limit || false,
-  );
+  const [linearThresh, setLinearThresh] = useState(init?.linearthresh || false);
+  const [depthLimit, setDepthLimit] = useState(init?.depth_limit || false);
   const [profileDistance, setProfileDistance] = useState(
-    props.init?.profile_distance || -1,
+    init?.profile_distance || -1,
   );
-  const [showProfile, setShowProfile] = useState(
-    props.init?.show_profile || false,
-  );
+  const [showProfile, setShowProfile] = useState(init?.show_profile || false);
 
   const { t } = useTranslation();
 
   const colormaps = useGetColormaps();
-  const variables = useGetDatasetVariables(props.dataset0);
+  const variables = useGetDatasetVariables(dataset0);
+
+  const lineDistance = useMemo(() => {
+    let dist = 0;
+    const coords = feature.geometry.coordinates
+    for (let i = 1; i < coords.length; i++) {
+      let start = [coords[i - 1][1], coords[i - 1][0]];
+      let end = [coords[i][1], coords[i][0]];
+      dist += getDistance(start, end);
+    }
+    return dist;
+  }, [feature]);
 
   useEffect(() => {
-    if (props.compareDatasets && showProfile) {
+    if (compareDatasets && showProfile) {
       setShowProfile(false);
       setProfileDistance(-1);
     }
-  }, [props.compareDatasets]);
+  }, [compareDatasets]);
 
   const onSelect = (key) => {
     setSelected(parseInt(key));
@@ -91,9 +110,7 @@ export default function LineWindow(props) {
   const toggleAutoScale = () => {
     let newScale = "auto";
     if (autoScale) {
-      newScale = props.compareDatasets
-        ? [-10, 10]
-        : props.dataset0.variable_scale;
+      newScale = compareDatasets ? [-10, 10] : dataset0.variable_scale;
     }
     setScaleDiff(newScale);
     setAutoScale((p) => !p);
@@ -122,7 +139,7 @@ export default function LineWindow(props) {
   };
 
   const handleSliderChange = (x) => {
-    setProfileDistance((x / 100) * props.plotData.distance);
+    setProfileDistance((x / 100) * lineDistance);
   };
 
   const plotOptions = (
@@ -145,26 +162,26 @@ export default function LineWindow(props) {
     <Card id="global_settings" variant="primary">
       <Card.Header>{t("Global Settings")}</Card.Header>
       <Card.Body>
-        {!props.dataset0.variable.data_categories && (
+        {!dataset0.variable.data_categories && (
           <CheckBox
             id="dataset_compare"
-            checked={props.compareDatasets}
-            onUpdate={(_, checked) => props.setCompareDatasets(checked)}
+            checked={compareDatasets}
+            onUpdate={(_, checked) => setCompareDatasets(checked)}
             title={t("Compare Datasets")}
           />
         )}
         {/* <Button
           id="swap_views"
-          style={{ display: props.compareDatasets ? "block" : "none" }}
-          onClick={props.swapViews}
+          style={{ display: compareDatasets ? "block" : "none" }}
+          onClick={swapViews}
         >
           {t("Swap Views")}
         </Button> */}
-        {props.compareDatasets && (
+        {compareDatasets && (
           <>
             <Form.Check
               type="checkbox"
-              id={props.id + "_auto"}
+              id={id + "_auto"}
               checked={autoScale}
               onChange={toggleAutoScale}
               label={"Auto Range"}
@@ -233,7 +250,7 @@ export default function LineWindow(props) {
           checked={showProfile}
           onChange={handleProfileCheck}
           label={t("Extract Profile Plot")}
-          disabled={props.compareDatasets}
+          disabled={compareDatasets}
         />
         {showProfile && (
           <div className="slider-container">
@@ -242,16 +259,16 @@ export default function LineWindow(props) {
               max={100}
               marks={{
                 0: "0km",
-                25: (props.plotData.distance / 1000 / 4).toFixed(1),
-                50: (props.plotData.distance / 1000 / 2).toFixed(1),
-                75: (((props.plotData.distance / 1000) * 3) / 4).toFixed(1),
-                100: (props.plotData.distance / 1000).toFixed(1),
+                25: (lineDistance / 1000 / 4).toFixed(1),
+                50: (lineDistance / 1000 / 2).toFixed(1),
+                75: (((lineDistance / 1000) * 3) / 4).toFixed(1),
+                100: (lineDistance / 1000).toFixed(1),
               }}
               onChangeComplete={handleSliderChange}
             />
           </div>
         )}
-        {props.compareDatasets && (
+        {compareDatasets && (
           <ComboBox
             key="colormap_diff"
             id="colormap_diff"
@@ -271,19 +288,19 @@ export default function LineWindow(props) {
   const leftDataset = (
     <Card id="left_map" variant="primary">
       <Card.Header>
-        {props.compareDatasets ? t("Left Map (Anchor)") : t("Main Map")}
+        {compareDatasets ? t("Left Map (Anchor)") : t("Main Map")}
       </Card.Header>
       <Card.Body className="global-settings-card">
         <DatasetPanel
           id="line-window-dataset0-panel"
-          onUpdate={props.updateDataset0}
+          onUpdate={updateDataset0}
           hasDepth={selected === 1}
           showQuiverSelector={false}
           showDepthSelector={selected === 2}
           showTimeRange={selected === 2}
           showVariableRange={false}
-          mapSettings={props.mapSettings}
-          mountedDataset={props.dataset0}
+          mapSettings={mapSettings}
+          mountedDataset={dataset0}
         />
         <ComboBox
           key="colormap"
@@ -300,20 +317,20 @@ export default function LineWindow(props) {
     </Card>
   );
 
-  const rightDataset = props.compareDatasets && (
+  const rightDataset = compareDatasets && (
     <Card id="right_map" variant="primary">
       <Card.Header>{t("Right Map")}</Card.Header>
       <Card.Body className="global-settings-card">
         <DatasetPanel
           id="line-window-dataset1-panel"
-          onUpdate={props.updateDataset1}
+          onUpdate={updateDataset1}
           hasDepth={selected === 1}
           showQuiverSelector={false}
           showDepthSelector={selected === 2}
           showTimeRange={selected === 2}
           showVariableRange={false}
-          mapSettings={props.mapSettings}
-          mountedDataset={props.dataset1}
+          mapSettings={mapSettings}
+          mountedDataset={dataset1}
         />
         <ComboBox
           key="rightColormap"
@@ -332,11 +349,11 @@ export default function LineWindow(props) {
 
   let plotType;
   let plotQuery = {
-    dataset: props.dataset0.id,
-    name: props.names[0],
-    variable: props.dataset0.variable.id,
+    dataset: dataset0.id,
+    name: names[0],
+    variable: dataset0.variable.id,
     scale: "auto",
-    path: props.plotData.coordinates,
+    path: feature.geometry.coordinates,
     colormap: mainColormap.toString(),
     showmap: showMap,
     plotTitle: plotTitles[selected - 1],
@@ -345,18 +362,18 @@ export default function LineWindow(props) {
   if (selected === 1) {
     plotQuery = {
       ...plotQuery,
-      time: props.dataset0.time.id,
+      time: dataset0.time.id,
       linearthresh: linearThresh,
       surfacevariable: surfaceVariable,
       depth_limit: depthLimit,
       profile_distance: profileDistance,
       selectedPlots: selectedPlots.toString(),
-      ...(props.compareDatasets &&
-        props.dataset1.time.id > 0 && {
+      ...(compareDatasets &&
+        dataset1.time.id > 0 && {
           compare_to: {
-            dataset: props.dataset1.id,
-            variable: props.dataset1.variable.id,
-            time: props.dataset1.time.id,
+            dataset: dataset1.id,
+            variable: dataset1.variable.id,
+            time: dataset1.time.id,
             scale: "auto",
             scale_diff: scaleDiff.toString(),
             colormap: rightColormap.toString(),
@@ -368,17 +385,17 @@ export default function LineWindow(props) {
   } else {
     plotQuery = {
       ...plotQuery,
-      starttime: props.dataset0.starttime.id,
-      endtime: props.dataset0.time.id,
-      depth: props.dataset0.depth,
-      ...(props.compareDatasets &&
-        props.dataset1.time.id > 0 && {
+      starttime: dataset0.starttime.id,
+      endtime: dataset0.time.id,
+      depth: dataset0.depth,
+      ...(compareDatasets &&
+        dataset1.time.id > 0 && {
           compare_to: {
-            dataset: props.dataset1.id,
-            variable: props.dataset1.variable.id,
-            starttime: props.dataset1.starttime.id,
-            endtime: props.dataset1.time.id,
-            depth: props.dataset1.depth,
+            dataset: dataset1.id,
+            variable: dataset1.variable.id,
+            starttime: dataset1.starttime.id,
+            endtime: dataset1.time.id,
+            depth: dataset1.depth,
             scale: "auto",
             scale_diff: scaleDiff.toString(),
             colormap: rightColormap.toString(),
@@ -431,8 +448,8 @@ export default function LineWindow(props) {
             plotType={plotType}
             query={plotQuery}
             permlink_subquery={permlink_subquery}
-            featureId={props.plotData.id}
-            action={props.action}
+            featureId={feature.id}
+            action={action}
             size={plotSize}
             dpi={plotDpi}
           />

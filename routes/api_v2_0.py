@@ -1505,6 +1505,7 @@ def observation_track(
                     "id": int(row[0]),
                     "type": row[1],
                     "class": "observation",
+                    "geometryType": "LineString",
                 },
             }
             for row in df.values
@@ -1623,6 +1624,7 @@ def observation_point(
                     "id": int(row.id),
                     "type": row["type"],
                     "class": "observation",
+                    "geometryType":"Point",
                     **({"name": row["name"]} if row["name"] is not None else {}),
                 },
             }

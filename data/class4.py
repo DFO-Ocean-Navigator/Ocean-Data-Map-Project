@@ -189,8 +189,8 @@ def class4(class4_type, class4_id, projection, resolution, extent):
                     "id": f"{class4_id}/{point_id[idx]}",
                     "error": float(rmse[idx]),
                     "error_norm": float(rmse_norm[idx]),
-                    "type": "class4",
-                    "class4_type": class4_type,
+                    "class": "class4",
+                    "class4Type": class4_type,
                     "resolution": 0,
                 },
             }

@@ -61,7 +61,7 @@ function TimeSlider({ id, dataset, timestamps, selected, onChange }) {
     if (nextSelectedIndex >= 0 && nextSelectedIndex !== selectedIndex) {
       setSelectedIndex(nextSelectedIndex);
     }
-  }, [dataset.id, timestamps.length, selected]);
+  }, [dataset.id, timestamps.length, selected?.id]);
 
   useEffect(() => {
     if (timestamps.length === 0 || selectedIndex === undefined) return;
