@@ -147,7 +147,7 @@ class TestAPIv2:
         assert "all" not in map(lambda d: d["id"], data)
 
     def test_scale(self) -> None:
-        response = self.client.get("/api/v2.0/scale/giops/votemper/-5,30")
+        response = self.client.get("/api/v2.0/scale/giops?variable=votemper&scale=-5,30")
 
         assert response.status_code == 200
 

@@ -499,7 +499,10 @@ def plot_colormaps():
 
     fig.suptitle("Ocean Navigator Colourmaps", fontsize=14)
     for ax, cmap in zip(axes, sorted(colormap_names, key=colormap_names.get)):
-        ax.imshow(gradient, aspect="auto", cmap=colormaps.get(cmap))
+        colormap = colormaps.get(cmap)
+        if isinstance(colormap, dict):
+            continue
+        ax.imshow(gradient, aspect="auto", cmap=colormap)
         pos = list(ax.get_position().bounds)
         x_text = pos[2] + 0.025
         y_text = pos[1] + pos[3] / 2.0

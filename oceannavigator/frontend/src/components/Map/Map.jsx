@@ -258,7 +258,7 @@ const Map = forwardRef((props, ref) => {
         if (drawActions.map1 && newMap) {
           newMap.removeInteraction(drawActions.map1);
         }
-        const source = map0.getLayers().getArray()[5].getSource();
+        const source = map0.getLayers().getArray()[3].getSource();
         const mirroredDraw = getDrawAction(source, props.featureType);
         newMap.addInteraction(mirroredDraw);
         setDrawActions((prev) => ({ ...(prev || {}), map1: mirroredDraw }));
@@ -404,7 +404,7 @@ const Map = forwardRef((props, ref) => {
 
   useEffect(() => {
     if (drawActions.map0 || drawActions.map1) {
-      let source = map0.getLayers().getArray()[5].getSource();
+      let source = map0.getLayers().getArray()[3].getSource();
       if (drawActions.map0) {
         map0.removeInteraction(drawActions.map0);
       }
@@ -1046,7 +1046,7 @@ const Map = forwardRef((props, ref) => {
   };
 
   const startFeatureDraw = () => {
-    let source = map0.getLayers().getArray()[5].getSource();
+    let source = map0.getLayers().getArray()[3].getSource();
     let newDrawAction0 = getDrawAction(source, props.featureType);
     hoverSelect0.setActive(false);
     map0.addInteraction(newDrawAction0);

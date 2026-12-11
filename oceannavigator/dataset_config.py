@@ -372,7 +372,7 @@ class VariableConfig:
         Is the given variable categorical data - i.e. has discrete values.
         """
         try:
-            return self.__get_attribute("categorical")
+            return self.__get_attribute("categorical") or False
         except KeyError:
             return False
 
