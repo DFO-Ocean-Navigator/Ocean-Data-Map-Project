@@ -290,7 +290,7 @@ def variables(
                     "interp": config.variable[v].interpolation,
                     "two_dimensional": v.is_surface_only(),
                     "vector_variable": v.key in config.vector_variables,
-                    "is_categorical": config.variable[v].is_categorical,
+                    "categorical": config.variable[v].is_categorical,
                 }
             )
 
