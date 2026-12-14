@@ -16,11 +16,10 @@ const ActivePlotsContainer = ({
   dataset0,
   dataset1,
   mapSettings,
-  names,
   updateDataset0,
   updateDataset1,
   subquery,
-  action,
+  updateSubquery,
   compareDatasets,
   setCompareDatasets,
   observationQuery,
@@ -58,8 +57,7 @@ const ActivePlotsContainer = ({
                 mapSettings={mapSettings}
                 updateDataset={updateDataset0}
                 init={subquery}
-                action={action}
-                names={names}
+                updateSubquery={updateSubquery}
               />
             );
           case "LineString":
@@ -69,12 +67,10 @@ const ActivePlotsContainer = ({
                 dataset1={dataset1}
                 feature={feature}
                 mapSettings={mapSettings}
-                names={names}
-                onUpdate={updateDataset0}
                 updateDataset0={updateDataset0}
                 updateDataset1={updateDataset1}
                 init={subquery}
-                action={action}
+                updateSubquery={updateSubquery}
                 compareDatasets={compareDatasets}
                 setCompareDatasets={setCompareDatasets}
                 swapViews={swapViews}
@@ -91,7 +87,7 @@ const ActivePlotsContainer = ({
                 updateDataset0={updateDataset0}
                 updateDataset1={updateDataset1}
                 init={subquery}
-                action={action}
+                updateSubquery={updateSubquery}
                 compareDatasets={compareDatasets}
                 setCompareDatasets={setCompareDatasets}
                 swapViews={swapViews}
@@ -108,8 +104,7 @@ const ActivePlotsContainer = ({
                 mapSettings={mapSettings}
                 updateDataset={updateDataset0}
                 init={subquery}
-                action={action}
-                names={names}
+                updateSubquery={updateSubquery}
               />
             );
           case "LineString":
@@ -118,9 +113,8 @@ const ActivePlotsContainer = ({
                 dataset={dataset0}
                 feature={feature}
                 observationQuery={observationQuery}
-                names={names}
                 init={subquery}
-                action={action}
+                updateSubquery={updateSubquery}
               />
             );
         }
@@ -131,7 +125,7 @@ const ActivePlotsContainer = ({
             feature={feature}
             class4type={plot.class4type || class4Type}
             init={subquery}
-            action={action}
+            updateSubquery={updateSubquery}
             key={plot.id}
           />
         );
@@ -190,11 +184,9 @@ ActivePlotsContainer.propTypes = {
   dataset0: PropTypes.object.isRequired,
   dataset1: PropTypes.object.isRequired,
   mapSettings: PropTypes.object.isRequired,
-  names: PropTypes.array,
   updateDataset0: PropTypes.func.isRequired,
   updateDataset1: PropTypes.func.isRequired,
   subquery: PropTypes.any,
-  action: PropTypes.func.isRequired,
   compareDatasets: PropTypes.bool,
   setCompareDatasets: PropTypes.func.isRequired,
   observationQuery: PropTypes.object,

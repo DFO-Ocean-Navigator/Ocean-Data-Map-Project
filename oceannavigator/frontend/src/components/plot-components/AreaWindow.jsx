@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Accordion, Button, Card, Col, Form, Row, Nav } from "react-bootstrap";
+import { Accordion, Card, Col, Form, Row, Nav } from "react-bootstrap";
 import PlotImage from "./PlotImage.jsx";
 import ComboBox from "../lib/ComboBox.jsx";
 import ColormapRange from "../ColormapRange.jsx";
@@ -21,11 +21,10 @@ export default function AreaWindow({
   dataset1,
   feature,
   mapSettings,
-  names,
   updateDataset0,
   updateDataset1,
   init,
-  action,
+  updateSubquery,
   compareDatasets,
   setCompareDatasets,
   swapViews,
@@ -161,14 +160,6 @@ export default function AreaWindow({
           />
         )}
 
-        {/* Displays Options for Compare Datasets */}
-        {/* <Button
-          variant="default"
-          style={{ display: compareDatasets ? "block" : "none" }}
-          onClick={swapViews}
-        >
-          {t("Swap Views")}
-        </Button> */}
         {!dataset0.variable.data_categories && (
           <>
             <Form.Check
@@ -317,7 +308,7 @@ export default function AreaWindow({
     const plotQuery = {
       dataset: dataset0.id,
       scale: scale.toString(),
-      name: names[0],
+      name: feature.props.name,
       plotTitle: plotTitle,
       colormap: compareDatasets
         ? diffColormap.toString()
@@ -370,7 +361,7 @@ export default function AreaWindow({
         query={plotQuery}
         permlink_subquery={permlink_subquery}
         featureId={feature.id}
-        action={action}
+        updateSubquery={updateSubquery}
         size={plotSize}
         dpi={plotDpi}
       />
@@ -414,7 +405,7 @@ AreaWindow.propTypes = {
   name: PropTypes.string,
   onUpdate: PropTypes.func,
   init: PropTypes.object,
-  action: PropTypes.func,
+  updateSubquery: PropTypes.func,
   showHelp: PropTypes.func,
   swapViews: PropTypes.func,
   setCompareDatasets: PropTypes.func.isRequired,

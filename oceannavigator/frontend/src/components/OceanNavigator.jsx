@@ -76,6 +76,9 @@ export default function OceanNavigator({}) {
               setDataset1(query.dataset1);
               setCompareDatasets(query.compareDatasets);
               break;
+            case "subquery":
+              setSubquery(query.subquery);
+              break;
           }
         }
       } catch (err) {
@@ -162,10 +165,16 @@ export default function OceanNavigator({}) {
       modalType: "",
     }));
   };
+
   const swapViews = () => {
     const tempDataset = dataset0;
     setDataset0(dataset1);
     setDataset1(tempDataset);
+  };
+
+  const updateSubquery = (newQuery) => {
+    setSubquery(newQuery);
+    setShowPermalink(true);
   };
 
   const generatePermLink = (permalinkSettings) => {
@@ -189,7 +198,7 @@ export default function OceanNavigator({}) {
             query.mapSettings = { ...mapSettings };
             break;
           case "features":
-            query.mapFeatures = getMapFeatures({formatCoords:false});
+            query.mapFeatures = getMapFeatures({ formatCoords: false });
             break;
           case "mapView":
             query.mapView = {
@@ -339,7 +348,7 @@ export default function OceanNavigator({}) {
         updateDataset0={updateDataset0}
         updateDataset1={updateDataset1}
         subquery={subquery}
-        action={action}
+        updateSubquery={updateSubquery}
         compareDatasets={compareDatasets}
         setCompareDatasets={setCompareDatasets}
         observationQuery={observationQuery}

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from "react";
-import { Accordion, Button, Card, Nav, Row, Col, Form } from "react-bootstrap";
+import { Accordion, Card, Nav, Row, Col, Form } from "react-bootstrap";
 import { getDistance } from "ol/sphere";
 
 import PlotImage from "./PlotImage.jsx";
@@ -26,22 +26,17 @@ export default function LineWindow({
   dataset1,
   feature,
   mapSettings,
-  names,
-  onUpdate,
   updateDataset0,
   updateDataset1,
   init,
-  action,
+  updateSubquery,
   compareDatasets,
   setCompareDatasets,
   swapViews,
 }) {
   // UI state
-
-  const only2d = props.dataset0?.only2d || props.dataset1?.only2d;
-  const [selected, setSelected] = useState(
-    props.init?.selected || only2d ? 2 : 1,
-  );
+  const only2d = (dataset0?.only2d || dataset1?.only2d) ?? false;
+  const [selected, setSelected] = useState(init?.selected ?? (only2d ? 2 : 1));
 
   // Scale settings
   const [autoScale, setAutoScale] = useState(init?.autoScale ?? true);
@@ -87,7 +82,7 @@ export default function LineWindow({
 
   const lineDistance = useMemo(() => {
     let dist = 0;
-    const coords = feature.geometry.coordinates
+    const coords = feature.geometry.coordinates;
     for (let i = 1; i < coords.length; i++) {
       let start = [coords[i - 1][1], coords[i - 1][0]];
       let end = [coords[i][1], coords[i][0]];
@@ -170,13 +165,6 @@ export default function LineWindow({
             title={t("Compare Datasets")}
           />
         )}
-        {/* <Button
-          id="swap_views"
-          style={{ display: compareDatasets ? "block" : "none" }}
-          onClick={swapViews}
-        >
-          {t("Swap Views")}
-        </Button> */}
         {compareDatasets && (
           <>
             <Form.Check
@@ -350,7 +338,7 @@ export default function LineWindow({
   let plotType;
   let plotQuery = {
     dataset: dataset0.id,
-    name: names[0],
+    name: feature.properties.name,
     variable: dataset0.variable.id,
     scale: "auto",
     path: feature.geometry.coordinates,
@@ -449,7 +437,7 @@ export default function LineWindow({
             query={plotQuery}
             permlink_subquery={permlink_subquery}
             featureId={feature.id}
-            action={action}
+            updateSubquery={updateSubquery}
             size={plotSize}
             dpi={plotDpi}
           />
@@ -472,8 +460,7 @@ LineWindow.propTypes = {
   swapViews: PropTypes.func.isRequired,
   updateDataset0: PropTypes.func.isRequired,
   updateDataset1: PropTypes.func.isRequired,
-  names: PropTypes.array,
   plotData: PropTypes.object,
-  action: PropTypes.func,
+  updateSubquery: PropTypes.func,
   init: PropTypes.object,
 };

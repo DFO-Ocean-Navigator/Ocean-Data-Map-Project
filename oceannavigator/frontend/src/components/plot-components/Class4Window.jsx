@@ -17,7 +17,7 @@ export default function Class4Window({
   feature,
   class4type,
   init = {},
-  action,
+  updateSubquery,
 }) {
   const [forecast, setForecast] = useState(init.forecast || "best");
   const [showmap, setShowmap] = useState(init.showmap || false);
@@ -151,7 +151,7 @@ export default function Class4Window({
             query={plotQuery}
             permlink_subquery={permlink_subquery}
             featureId={feature.id}
-            action={action}
+            updateSubquery={updateSubquery}
             size={plotSize}
             dpi={plotDpi}
           />
@@ -166,5 +166,5 @@ Class4Window.propTypes = {
   class4type: PropTypes.string.isRequired,
   feature: PropTypes.object.isRequired,
   init: PropTypes.object,
-  action: PropTypes.func,
+  updateSubquery: PropTypes.func,
 };

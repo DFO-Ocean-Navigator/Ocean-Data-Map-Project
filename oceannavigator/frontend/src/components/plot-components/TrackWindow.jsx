@@ -20,9 +20,8 @@ export default function TrackWindow({
   dataset,
   feature,
   observationQuery,
-  names,
   init,
-  action,
+  updateSubquery,
 }) {
   const [showmap, setShowMap] = useState(true);
   const [plotDataset, setPlotDataset] = useState(dataset);
@@ -58,7 +57,7 @@ export default function TrackWindow({
 
   var plotQuery = {
     dataset: plotDataset.id,
-    name: names,
+    name: feature.props.name,
     track: [feature.id],
     starttime: starttime.toLocaleDateString("en-CA"),
     endtime: endtime.toLocaleDateString("en-CA"),
@@ -187,7 +186,7 @@ export default function TrackWindow({
             query={plotQuery} // For image saving link.
             permlink_subquery={permlink_subquery}
             featureId={feature.id}
-            action={action}
+            updateSubquery={updateSubquery}
             size={plotSize}
             dpi={plotDpi}
           />
@@ -217,7 +216,6 @@ TrackWindow.propTypes = {
   dataset: PropTypes.object,
   feature: PropTypes.object,
   observationQuery: PropTypes.object,
-  names: PropTypes.string,
   init: PropTypes.object,
-  action: PropTypes.func,
+  updateSubquery: PropTypes.func,
 };

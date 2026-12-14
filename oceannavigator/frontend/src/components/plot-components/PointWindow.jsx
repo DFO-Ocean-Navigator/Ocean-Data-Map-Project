@@ -3,7 +3,6 @@ import { Card, Nav, Row, Col, Accordion } from "react-bootstrap";
 import PlotImage from "./PlotImage.jsx";
 import CheckBox from "../lib/CheckBox.jsx";
 import ComboBox from "../lib/ComboBox.jsx";
-import LocationInput from "../LocationInput.jsx";
 import ImageSize from "../ImageSize.jsx";
 import CustomPlotLabels from "../CustomPlotLabels.jsx";
 import DatasetPanel from "../DatasetPanel.jsx";
@@ -30,9 +29,8 @@ export default function PointWindow({
   feature,
   dataset,
   mapSettings,
-  names,
-  action,
   init,
+  updateSubquery,
   updateDataset,
 }) {
   // UI state
@@ -106,6 +104,8 @@ export default function PointWindow({
 
   useEffect(() => {
     // Reset dataset when tab is changed
+    if (variables.data.length === 0) return;
+
     setPlotDataset((prev) => ({
       ...prev,
       unitSelection: {
@@ -117,6 +117,7 @@ export default function PointWindow({
         Object.keys(dataset.variable).map((key) => [key, null]),
       ),
     }));
+
     if (selected === TabEnum.CTD) {
       setPlotDataset((prev) => ({
         ...prev,
@@ -181,11 +182,6 @@ export default function PointWindow({
       arr[selected - 1] = title;
       return arr;
     });
-  };
-
-  // Handle points update
-  const handlePointsUpdate = (key, value) => {
-    action("updatePoint", value);
   };
 
   // UI constants
@@ -426,7 +422,6 @@ export default function PointWindow({
     plotTitles,
     observation_variable: observationVariable,
     plotDataset,
-    names: names,
   };
 
   return (
@@ -492,7 +487,7 @@ export default function PointWindow({
             query={plotQuery}
             permlink_subquery={permlink_subquery}
             featureId={feature.id}
-            action={action}
+            updateSubquery={updateSubquery}
             size={plotSize}
             dpi={plotDpi}
           />
@@ -505,7 +500,6 @@ export default function PointWindow({
 PointWindow.propTypes = {
   feature: PropTypes.object.isRequired,
   mapSettings: PropTypes.object,
-  names: PropTypes.array,
   action: PropTypes.func,
   init: PropTypes.object,
   updateDataset: PropTypes.func,
