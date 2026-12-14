@@ -20,7 +20,7 @@ export default function PlotImage({
   query,
   permlink_subquery,
   featureId,
-  action,
+  updateSubquery,
   size,
   dpi,
 }) {
@@ -66,7 +66,7 @@ export default function PlotImage({
 
   // Handle link actions
   const getLink = (key) => {
-    if (key === "web") action("permalink", permlink_subquery);
+    if (key === "web") updateSubquery(permlink_subquery);
     if (key === "image") toggleImageLink();
     if (key === "script") generateScript();
   };
@@ -226,5 +226,5 @@ export default function PlotImage({
 PlotImage.propTypes = {
   query: PropTypes.object,
   permlink_subquery: PropTypes.object,
-  action: PropTypes.func,
+  updateSubquery: PropTypes.func,
 };

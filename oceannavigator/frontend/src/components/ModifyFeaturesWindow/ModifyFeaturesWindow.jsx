@@ -1,102 +1,160 @@
-import React, { useState, useRef, useEffect } from "react";
+import React, { useContext, useEffect, useRef, useState } from "react";
 import Papa from "papaparse";
-
 import Row from "react-bootstrap/Row";
 import Col from "react-bootstrap/Col";
 import Button from "react-bootstrap/Button";
-
+import { v7 as uuidv7 } from "uuid";
 import { useTranslation } from "react-i18next";
 
 import FeatureCard from "./FeatureCard.jsx";
+import { MapFeaturesContext } from "../../contexts/MapContext";
 
-export default function ModifyFeaturesWindow(props) {
-  const [mapFeatures, setMapFeatures] = useState([]);
+export default function ModifyFeaturesWindow({ handleClose }) {
+  const [features, setFeatures] = useState([]);
   const [uploadType, setUploadType] = useState("Point");
+
   const fileForm = useRef(null);
   const fileInput = useRef(null);
+
+  const {
+    getMapFeatures,
+    updateSelectedFeatures,
+    addMapFeature,
+    removeMapFeature,
+    addPlotFeatures,
+  } = useContext(MapFeaturesContext);
 
   const { t } = useTranslation();
 
   useEffect(() => {
-    let features = props.mapRef.current.getFeatures();
-    setMapFeatures(features);
-  }, [props.selectedFeatureIds]);
-
-  useEffect(() => {
-    return () => {
-      props.mapRef.current.removeEmptyFeatures();
-    };
+    const featureObjs = getMapFeatures({classFIlter:"user-added"});
+    setFeatures(featureObjs);
   }, []);
 
-  const addFeature = () => {
+  const addFeature = ({ geometryType = "Point", coordinates = [["", ""]] }) => {
     let newFeature = {
-      id: "id" + Math.random().toString(16).slice(2),
-      type: "Point",
-      selected: false,
-      coords: [["", ""]],
+      type: "Feature",
+      geometry: {
+        type: geometryType,
+        coordinates: coordinates,
+      },
+      properties: {
+        class: "user-added",
+        selected: false,
+        name: "",
+      },
+      id: uuidv7(),
     };
-    setMapFeatures((prevFeatures) => [...prevFeatures, newFeature]);
-    props.mapRef.current.addNewFeature(newFeature.id);
+
+    addMapFeature(newFeature);
+    setFeatures((prevFeatures) => [...prevFeatures, newFeature]);
   };
 
   const splitFeature = () => {
-    props.mapRef.current.splitPolyFeatures(props.selectedFeatureIds[0]);
-    setMapFeatures(props.mapRef.current.getFeatures());
+    const selectedFeature = features.find((f) => f.properties.selected);
+
+    const pointFeatures = selectedFeature.geometry.coordinates.map(
+      (coordinate, index) => {
+        return {
+          type: "Feature",
+          geometry: {
+            type: "Point",
+            coordinates: coordinate,
+          },
+          properties: {
+            class: "user-added",
+            selected: true,
+            name: ""
+          },
+          id: `${selectedFeature.id}-${index}`,
+        };
+      },
+    );
+
+    if (selectedFeature.geometry.type === "Polygon") pointFeatures.pop();
+    for (let pointFeature of pointFeatures) {
+      addMapFeature(pointFeature);
+      pointFeature.geometry.coordinates = [pointFeature.geometry.coordinates];
+    }
+
+    let updatedFeatures = features.filter((feature) => {
+      return feature.id !== selectedFeature.id;
+    });
+
+    updatedFeatures.push(...pointFeatures);
+    updatedFeatures.sort((a, b) => a.id.localeCompare(b.id));
+
+    removeMapFeature(selectedFeature.id);
+
+    setFeatures(updatedFeatures);
   };
 
   const combineFeatures = () => {
-    props.mapRef.current.combinePointFeatures(props.selectedFeatureIds);
-    setMapFeatures(props.mapRef.current.getFeatures());
+    const [selectedFeatureIds, featureCoordinates] = features.reduce(
+      ([ids, coords], f) => {
+        if (f.properties.selected) {
+          ids.push(f.id);
+          coords.push(f.geometry.coordinates[0]);
+        }
+        return [ids, coords];
+      },
+      [[], []],
+    );
+
+    const combinedFeature = {
+      type: "Feature",
+      geometry: {
+        type: "LineString",
+        coordinates: featureCoordinates,
+      },
+      properties: {
+        class: "user-added",
+        selected: true,
+        name: "",
+      },
+      id: `${selectedFeatureIds[0]}-combined`,
+    };
+
+    let updatedFeatures = features.filter((feature) => {
+      return !selectedFeatureIds.includes(feature.id);
+    });
+
+    updatedFeatures.push(combinedFeature);
+    updatedFeatures.sort((a, b) => a.id.localeCompare(b.id));
+
+    for (let id of selectedFeatureIds) {
+      updateSelectedFeatures(id, false);
+      removeMapFeature(id);
+    }
+
+    addMapFeature(combinedFeature);
+    setFeatures(updatedFeatures);
   };
 
-  const removeFeatures = (ids) => {
-    props.mapRef.current.removeFeatures(ids);
-    setMapFeatures((prevFeatures) =>
+  const handleRemoveFeature = (featureId) => {
+    setFeatures((prevFeatures) =>
       prevFeatures.filter((feature) => {
-        return !ids.includes(feature.id);
+        return feature.id !== featureId;
       }),
     );
+
+    removeMapFeature(featureId);
   };
 
-  const selectFeatures = (featureId, featureType, selected) => {
-    let nextSelected = props.selectedFeatureIds;
-    if (featureType !== "Point") {
-      nextSelected = [];
-    } else {
-      nextSelected = mapFeatures
-        .filter((feature) => {
-          return nextSelected.includes(feature.id) && feature.type === "Point";
-        })
-        .map((feature) => {
-          return feature.id;
-        });
-    }
-    if (selected) {
-      nextSelected.push(featureId);
-    } else {
-      nextSelected = nextSelected.filter((id) => {
-        return id != featureId;
-      });
-    }
-    props.mapRef.current.selectFeatures(nextSelected);
-    setMapFeatures(props.mapRef.current.getFeatures());
+  const updateSelected = (featureId, selected) => {
+    updateSelectedFeatures(featureId, selected);
+    const selectedIdx = features.findIndex(
+      (feature) => feature.id === featureId,
+    );
+
+    let nextFeatures = [...features];
+    nextFeatures[selectedIdx].properties.selected = selected;
+    setFeatures(nextFeatures);
   };
 
   const uploadCSV = () => {
     fileInput.current.click();
   };
-
-  const tableEntries = mapFeatures.map((feature) => {
-    return (
-      <FeatureCard
-        key={feature.id}
-        feature={feature}
-        setSelected={selectFeatures}
-        mapRef={props.mapRef}
-        removeFeature={removeFeatures}
-      />
-    );
-  });
 
   const parseCSV = (e) => {
     if (e.target.files.length == 1) {
@@ -143,27 +201,24 @@ export default function ModifyFeaturesWindow(props) {
 
           if (uploadType === "Point") {
             for (let point of points) {
-              let id = "id" + Math.random().toString(16).slice(2);
-              props.mapRef.current.addNewFeature(id);
-              props.mapRef.current.updateFeatureGeometry(id, uploadType, [
-                point,
-              ]);
+              addFeature({ geometryType: uploadType, coordinates: [point] });
             }
           } else {
-            let id = "id" + Math.random().toString(16).slice(2);
-            props.mapRef.current.addNewFeature(id);
-            props.mapRef.current.updateFeatureGeometry(id, uploadType, points);
+            addFeature({ geometryType: uploadType, coordinates: points });
           }
-          setMapFeatures(props.mapRef.current.getFeatures());
         },
       });
       fileForm.current.reset();
     }
   };
 
-  let selectedFeatureType = mapFeatures.reduce((result, feat) => {
-    if (feat.id === props.selectedFeatureIds[0]) {
-      result = feat.type;
+  const selectedFeatureIds = features
+    .filter((f) => f.properties.selected)
+    .map((f) => f.id);
+
+  let selectedFeatureType = features.reduce((result, feat) => {
+    if (feat.id === selectedFeatureIds[0]) {
+      result = feat.geometry.type;
     }
     return result;
   }, "");
@@ -171,12 +226,27 @@ export default function ModifyFeaturesWindow(props) {
   return (
     <div className="ModifyFeaturesWindow">
       <Row>
-        <Col className="feature-col">{tableEntries}</Col>
+        <Col className="feature-col">
+          {features.map((feature) => {
+            return (
+              <FeatureCard
+                key={feature.id}
+                feature={feature}
+                selected={feature.properties.selected}
+                updateSelected={updateSelected}
+                handleRemoveFeature={handleRemoveFeature}
+              />
+            );
+          })}
+        </Col>
         <Col className="button-col">
           <Button onClick={addFeature}>Add New Feature</Button>
           <Button
-            disabled={props.selectedFeatureIds.length < 1}
-            onClick={() => props.action("plot")}
+            disabled={selectedFeatureIds.length < 1}
+            onClick={() => {
+              addPlotFeatures();
+              handleClose();
+            }}
           >
             Plot Selected Features
           </Button>
@@ -190,7 +260,7 @@ export default function ModifyFeaturesWindow(props) {
             Split Line/Area Feature Into Points
           </Button>
           <Button
-            disabled={props.selectedFeatureIds.length < 2}
+            disabled={selectedFeatureIds.length < 2}
             onClick={combineFeatures}
           >
             Combine Selected Point Features

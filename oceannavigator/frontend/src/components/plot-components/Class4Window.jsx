@@ -14,10 +14,10 @@ import {
 
 export default function Class4Window({
   dataset,
+  feature,
   class4type,
-  plotData,
   init = {},
-  action,
+  updateSubquery,
 }) {
   const [forecast, setForecast] = useState(init.forecast || "best");
   const [showmap, setShowmap] = useState(init.showmap || false);
@@ -27,8 +27,8 @@ export default function Class4Window({
   const [plotDpi, setPlotDpi] = useState(init?.dpi || 144);
   const [models, setModels] = useState(init.models || []);
 
-  const class4Forecasts = useGetClass4Forecasts(class4type, plotData.id);
-  const class4Models = useGetClass4Models(class4type, plotData.id);
+  const class4Forecasts = useGetClass4Forecasts(class4type, feature.id);
+  const class4Models = useGetClass4Models(class4type, feature.id);
 
   const { t } = useTranslation();
 
@@ -54,7 +54,7 @@ export default function Class4Window({
     class4type,
     dataset,
     forecast: forecast,
-    class4id: plotData.id,
+    class4id: feature.id,
     showmap,
     climatology,
     error,
@@ -150,8 +150,8 @@ export default function Class4Window({
             plotType="class4"
             query={plotQuery}
             permlink_subquery={permlink_subquery}
-            featureId={plotData.id}
-            action={action}
+            featureId={feature.id}
+            updateSubquery={updateSubquery}
             size={plotSize}
             dpi={plotDpi}
           />
@@ -164,7 +164,7 @@ export default function Class4Window({
 Class4Window.propTypes = {
   dataset: PropTypes.string.isRequired,
   class4type: PropTypes.string.isRequired,
-  plotData: PropTypes.object.isRequired,
+  feature: PropTypes.object.isRequired,
   init: PropTypes.object,
-  action: PropTypes.func,
+  updateSubquery: PropTypes.func,
 };

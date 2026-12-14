@@ -1,108 +1,71 @@
-import React, { useState } from "react";
+import React, { useContext, useEffect, useMemo, useRef, useState } from "react";
 import Alert from "react-bootstrap/Alert";
 import Button from "react-bootstrap/Button";
 import Form from "react-bootstrap/Form";
 import Table from "react-bootstrap/Table";
 import { X } from "react-bootstrap-icons";
-
 import { useTranslation } from "react-i18next";
 
-export default function FeatureCard(props) {
-  const [timer, setTimer] = useState(null);
-  const [coordinates, setCoordinates] = useState(props.feature.coords);
-  const [featureType, setFeatureType] = useState(props.feature.type);
-  const [featureName, setFeatureName] = useState(props.feature.name);
+import { MapFeaturesContext } from "../../contexts/MapContext";
+
+export default function FeatureCard({
+  feature,
+  selected,
+  updateSelected,
+  handleRemoveFeature,
+}) {
+  const [geometry, setGeometry] = useState(feature.geometry);
+  const [coordinates, setCoordinates] = useState(feature.geometry.coordinates);
+  const [name, setName] = useState(feature.properties.name ?? "");
   const [coordinateAlerts, setCoordinateAlerts] = useState([]);
 
-  const updateCoordinate = (row, col, value) => {
-    let newValue = value
-      .replace(/[^0-9.-]/g, "")
-      .replace(/^(-)|-+/g, "$1")
-      .replace(/^([^.]*\.)|\.+/g, "$1");
+  const { t } = useTranslation();
 
-    let newCoordinates = [...coordinates];
-    if (newCoordinates.length < row) {
-      newCoordinates.push(["", ""]);
-    }
-    newCoordinates[row][col] = newValue;
-    setCoordinates(newCoordinates);
+  const { updateFeatureGeometry, updateFeatureProperties } =
+    useContext(MapFeaturesContext);
 
-    updateFeatureGeometry(newCoordinates, featureType);
-  };
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      updateFeatureProperties(feature.id, { name: name });
+    }, 500);
 
-  const updateType = (e) => {
-    let newType = e.target.value;
+    return () => clearTimeout(timer);
+  }, [name]);
 
-    setFeatureType(newType);
-    updateFeatureGeometry(coordinates, newType);
-    props.setSelected(props.feature.id, featureType, false);
-  };
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setGeometry({ ...geometry, coordinates: coordinates });
+    }, 500);
 
-  const removeCoord = (index) => {
-    let nextCoords = [...coordinates];
-    nextCoords.splice(index, 1);
-    setCoordinates(nextCoords);
-    updateFeatureGeometry(nextCoords, featureType);
-  };
+    return () => clearTimeout(timer);
+  }, [coordinates]);
 
-  const removeFeature = () => {
-    props.removeFeature([props.feature.id]);
-  };
-
-  const updateLat = (e) => {
-    clearTimeout(timer);
-    setTimer(
-      setTimeout(
-        updateCoordinate(parseInt(e.target.id), 1, e.target.value),
-        1000,
-      ),
-    );
-  };
-
-  const updateLon = (e) => {
-    clearTimeout(timer);
-    setTimer(
-      setTimeout(
-        updateCoordinate(parseInt(e.target.id), 0, e.target.value),
-        1000,
-      ),
-    );
-  };
-
-  const updateFeatureName = (e) => {
-    setFeatureName(e.target.value);
-    props.mapRef.current.updateFeatureName(props.feature.id, e.target.value);
-  };
-
-  const addRow = () => {
-    let nextCoords = [...coordinates, ["", ""]];
-    setCoordinates(nextCoords);
-    updateFeatureGeometry(nextCoords, featureType);
-  };
-
-  const updateFeatureGeometry = (newCoordinates, newType) => {
-    let newCoordAlerts = [];
-    for (let coord of newCoordinates) {
+  useEffect(() => {
+    if (!geometry) return;
+    let alerts = [];
+    const newCoords = geometry.coordinates;
+    const newType = geometry.type;
+    for (let coord of newCoords) {
       if (
         isNaN(Number(coord[0])) |
         isNaN(Number(coord[1])) |
         (coord[0].length === 0) |
         (coord[1].length === 0)
       ) {
-        newCoordAlerts.push(
-          <Alert variant="warning" key={`invCoordAlert${newCoordAlerts.length}`}>
+        alerts.push(
+          <Alert variant="warning" key={`invCoordAlert${alerts.length}`}>
             Invalid coordinate(s).
           </Alert>,
         );
       }
       if ((coord[1] > 90) | (coord[1] < -90)) {
-        newCoordAlerts.push(
+        alerts.push(
           <Alert variant="warning" key="invLatAlert">
             Latitude outside of expected range (-90°, 90°).
           </Alert>,
         );
       } else if ((coord[0] > 360) | (coord[0] < -360)) {
-        newCoordAlerts.push(
+        alerts.push(
           <Alert variant="warning" key="invLonAlert">
             Longitude outside of expected range (-360°, 360°).
           </Alert>,
@@ -110,110 +73,148 @@ export default function FeatureCard(props) {
       }
     }
     if (
-      (newType === "Point" && newCoordinates.length < 1) |
-      (newType === "LineString" && newCoordinates.length < 2) |
-      (newType === "Polygon" && newCoordinates.length < 3)
+      (newType === "Point" && newCoords.length < 1) |
+      (newType === "LineString" && newCoords.length < 2) |
+      (newType === "Polygon" && newCoords.length < 3)
     ) {
-      newCoordAlerts.push(
+      alerts.push(
         <Alert variant="warning" key="insufPtsAlert">
           Insufficient points for feature type.
         </Alert>,
       );
     }
-    if (newType === "Point" && newCoordinates.length > 1) {
-      newCoordAlerts.push(
+    if (newType === "Point" && newCoords.length > 1) {
+      alerts.push(
         <Alert variant="warning" key="tooManyPtsAlert">
           Too many points for feature type.
         </Alert>,
       );
     }
 
-    setCoordinateAlerts(newCoordAlerts);
+    setCoordinateAlerts(alerts);
+    if (alerts.length === 0)
+      updateFeatureGeometry(feature.id, newType, newCoords);
+  }, [geometry]);
 
-    if (newCoordAlerts.length === 0) {
-      props.mapRef.current.updateFeatureGeometry(
-        props.feature.id,
-        newType,
-        newCoordinates,
-      );
+  const updateCoordinate = (row, col, value) => {
+    let updatedCoords = [...coordinates];
+    if (updatedCoords.length < row) {
+      updatedCoords.push(["", ""]);
     }
+
+    let parsed = value
+      .replace(/[^0-9.-]/g, "")
+      .replace(/^(-)|-+/g, "$1")
+      .replace(/^([^.]*\.)|\.+/g, "$1");
+
+    updatedCoords[row][col] = parsed;
+    setCoordinates(updatedCoords);
   };
 
-  const tableEntries = coordinates.map((coord, index) => {
-    return (
-      <tr key={`row_${index}`}>
-        <td>
-          <Form.Control
-            type="text"
-            id={index.toString()}
-            key={`row_${index}_lat`}
-            className="cord-input"
-            value={coord[1]}
-            onChange={(e) => {
-              updateLat(e);
-            }}
-          />
-        </td>
-        <td>
-          <Form.Control
-            type="text"
-            id={index.toString()}
-            key={`row_${index}_lon`}
-            className="cord-input"
-            value={coord[0]}
-            onChange={(e) => {
-              updateLon(e);
-            }}
-          />
-        </td>
+  const updateGeometryType = (e) => {
+    let type = e.target.value;
 
-        <td>
-          <button
-            className="remove-button"
-            onClick={() => {
-              removeCoord(index);
-            }}
-          >
-            <X />
-          </button>
-        </td>
-      </tr>
-    );
-  });
+    setGeometry({
+      ...geometry,
+      type: type,
+    });
+  };
 
-  return (
+  const removeCoordinate = (index) => {
+    let nextCoords = [...coordinates];
+    nextCoords.splice(index, 1);
+    setCoordinates(nextCoords);
+  };
+
+  const addRow = () => {
+    setCoordinates([...coordinates, ["", ""]]);
+  };
+
+  const tableEntries = useMemo(() => {
+    if (!feature || coordinates.length === 0) return null;
+
+    return coordinates.map((coord, index) => {
+      return (
+        <tr key={`row_${index}`}>
+          <td>
+            <Form.Control
+              type="text"
+              id={`${feature.id}-lat-${index.toString()}`}
+              key={`row_${index}_lat`}
+              className="cord-input"
+              value={coord[1] ?? ""}
+              onChange={(e) => {
+                updateCoordinate(parseInt(index), 1, e.target.value);
+              }}
+            />
+          </td>
+          <td>
+            <Form.Control
+              type="text"
+              id={`${feature.id}-lon-${index.toString()}`}
+              key={`row_${index}_lon`}
+              className="cord-input"
+              value={coord[0] ?? ""}
+              onChange={(e) => {
+                updateCoordinate(parseInt(index), 0, e.target.value);
+              }}
+            />
+          </td>
+
+          <td>
+            <button
+              className="remove-button"
+              onClick={() => {
+                removeCoordinate(index);
+              }}
+            >
+              <X />
+            </button>
+          </td>
+        </tr>
+      );
+    });
+  }, [feature, coordinates]);
+
+  return feature ? (
     <div className="feature-card">
       <div className="card-header">
         <Form.Check
-          disabled={
-            coordinateAlerts != 0 ||
-            coordinates[0][0] === "" ||
-            coordinates[0][1] === ""
-          }
+          id={`${feature.id}-select-check`}
+          disabled={coordinateAlerts.length !== 0}
           onChange={(e) => {
-            props.setSelected(props.feature.id, featureType, e.target.checked);
+            updateSelected(feature.id, e.target.checked);
           }}
-          checked={props.feature.selected}
+          checked={!!selected}
         />
         <Form.Control
+          id={`${feature.id}-name-input`}
           className="name-input"
           type="text"
-          value={featureName ?? ""}
-          onChange={updateFeatureName}
+          value={name || ""}
+          onChange={(e) => {
+            setName(e.target.value);
+          }}
         />
         <div className="header-buttons">
-          <select value={featureType} onChange={updateType}>
+          <select value={geometry.type} onChange={updateGeometryType}>
             <option value="Point">Point</option>
             <option value="LineString">Line</option>
             <option value="Polygon">Area</option>
           </select>
           <Button
-            disabled={featureType === "Point" && coordinates.length > 0}
+            disabled={
+              geometry.type === "Point" && geometry.coordinates.length > 0
+            }
             onClick={addRow}
           >
             +
           </Button>
-          <Button onClick={removeFeature}>
+          <Button
+            onClick={() => {
+              handleRemoveFeature(feature.id);
+            }}
+          >
             <X />
           </Button>
         </div>
@@ -233,5 +234,5 @@ export default function FeatureCard(props) {
         {new Set(coordinateAlerts)}
       </div>
     </div>
-  );
+  ) : null;
 }

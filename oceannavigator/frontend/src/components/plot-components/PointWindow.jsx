@@ -3,7 +3,6 @@ import { Card, Nav, Row, Col, Accordion } from "react-bootstrap";
 import PlotImage from "./PlotImage.jsx";
 import CheckBox from "../lib/CheckBox.jsx";
 import ComboBox from "../lib/ComboBox.jsx";
-import LocationInput from "../LocationInput.jsx";
 import ImageSize from "../ImageSize.jsx";
 import CustomPlotLabels from "../CustomPlotLabels.jsx";
 import DatasetPanel from "../DatasetPanel.jsx";
@@ -27,18 +26,19 @@ const TabEnum = {
 };
 
 export default function PointWindow({
-  plotData,
+  feature,
   dataset,
   mapSettings,
-  names,
-  action,
   init,
+  updateSubquery,
   updateDataset,
 }) {
   // UI state
   const [selected, setSelected] = useState(
     init?.selected ??
-      (plotData.observation ? TabEnum.OBSERVATION : TabEnum.PROFILE),
+      (feature.properties.class === "observation"
+        ? TabEnum.OBSERVATION
+        : TabEnum.PROFILE),
   );
 
   // Display settings
@@ -83,8 +83,8 @@ export default function PointWindow({
   const colormaps = useGetColormaps();
   const variables = useGetDatasetVariables(plotDataset);
   const observationVariables = useGetObservationVariablesStation(
-    plotData.id,
-    selected == TabEnum.OBSERVATION && typeof plotData.id === "number",
+    feature.id,
+    selected == TabEnum.OBSERVATION && typeof feature.id === "number",
   );
 
   useEffect(() => {
@@ -104,6 +104,8 @@ export default function PointWindow({
 
   useEffect(() => {
     // Reset dataset when tab is changed
+    if (variables.data.length === 0) return;
+
     setPlotDataset((prev) => ({
       ...prev,
       unitSelection: {
@@ -115,6 +117,7 @@ export default function PointWindow({
         Object.keys(dataset.variable).map((key) => [key, null]),
       ),
     }));
+
     if (selected === TabEnum.CTD) {
       setPlotDataset((prev) => ({
         ...prev,
@@ -181,11 +184,6 @@ export default function PointWindow({
     });
   };
 
-  // Handle points update
-  const handlePointsUpdate = (key, value) => {
-    action("updatePoint", value);
-  };
-
   // UI constants
   const only3d = [TabEnum.PROFILE, TabEnum.OBSERVATION].includes(selected);
   const showDepthSelector = selected === TabEnum.MOORING;
@@ -225,11 +223,11 @@ export default function PointWindow({
   );
 
   let observationInputs = null;
-  if (plotData.observation) {
+  if (feature.properties.class === "observation") {
     let obsOptions =
-      typeof plotData.id === "number"
+      typeof feature.id === "number"
         ? observationVariables.data
-        : plotData.coordinates[0][2].datatypes.map((o, i) => ({
+        : feature.geometry.coordinates[0][2].datatypes.map((o, i) => ({
             id: i,
             value: o.replace(/ \[.*\]/, ""),
           }));
@@ -284,14 +282,6 @@ export default function PointWindow({
           {t("showmap_help")}
         </CheckBox>
       )}
-      {/* {plotData.coordinates.length === 1 && (
-          <LocationInput
-            id="points"
-            state={plotData.coordinates}
-            title={t("Location")}
-            onUpdate={handlePointsUpdate}
-          />
-        )} */}
       <Accordion key="plot-options">
         <Accordion.Header>{t("Plot Options")}</Accordion.Header>
         <Accordion.Body>{plotOptions}</Accordion.Body>
@@ -316,15 +306,19 @@ export default function PointWindow({
   // temp/salinity check
   // Checks if the current dataset's variables contain Temperature
   // and Salinity. This is used to enable/disable some tabs.
+  const isObservation = feature.properties.class === "observation";
   const hasTemp = variables.data.some((v) => v.id === "votemper");
   const hasSal = variables.data.some((v) => v.id === "vosaline");
   const hasTempSal = hasTemp && hasSal;
 
   // Construct query for image
   let plotType = "";
+  let plotName = Array.isArray(feature.properties.name)
+    ? feature.properties.name
+    : [feature.properties.name];
   let plotQuery = {
     dataset: plotDataset.id,
-    names: names,
+    names: plotName.map((name) => (name.length > 0 ? name : null)),
     plotTitle: plotTitles[selected - 1],
   };
 
@@ -338,7 +332,7 @@ export default function PointWindow({
     case TabEnum.PROFILE:
       plotQuery = {
         ...plotQuery,
-        station: plotData.coordinates,
+        station: feature.geometry.coordinates,
         showmap: showMap,
         unitSelection: plotDataset.unitSelection,
         time: plotDataset.time.id,
@@ -354,7 +348,7 @@ export default function PointWindow({
       let salId = variables.data.find((v) => /salin/i.test(v.value)).id;
       plotQuery = {
         ...plotQuery,
-        station: plotData.coordinates,
+        station: feature.geometry.coordinates,
         showmap: showMap,
         unitSelection: plotDataset.unitSelection,
         time: plotDataset.time.id,
@@ -366,7 +360,7 @@ export default function PointWindow({
     case TabEnum.TS:
       plotQuery = {
         ...plotQuery,
-        station: plotData.coordinates,
+        station: feature.geometry.coordinates,
         showmap: showMap,
         unitSelection: plotDataset.unitSelection,
         time: plotDataset.time.id,
@@ -376,7 +370,7 @@ export default function PointWindow({
     case TabEnum.SOUND:
       plotQuery = {
         ...plotQuery,
-        station: plotData.coordinates,
+        station: feature.geometry.coordinates,
         showmap: showMap,
         unitSelection: plotDataset.unitSelection,
         time: plotDataset.time.id,
@@ -390,7 +384,7 @@ export default function PointWindow({
         variable: Array.isArray(plotDataset.variable)
           ? plotDataset.variable.map((v) => v.id)
           : plotDataset.variable.id,
-        observation: [plotData.id],
+        observation: [feature.id],
         observation_variable: observationVariable,
       };
       plotType = "observation";
@@ -404,7 +398,7 @@ export default function PointWindow({
         variable_range: axisRange,
         showmap: showMap,
         unitSelection: plotDataset.unitSelection,
-        station: plotData.coordinates,
+        station: feature.geometry.coordinates,
         depth: plotDataset.depth,
         starttime: plotDataset.starttime.id,
         endtime: plotDataset.time.id,
@@ -428,7 +422,6 @@ export default function PointWindow({
     plotTitles,
     observation_variable: observationVariable,
     plotDataset,
-    names: names,
   };
 
   return (
@@ -437,7 +430,7 @@ export default function PointWindow({
         <Nav.Item>
           <Nav.Link
             eventKey={TabEnum.PROFILE}
-            disabled={plotData.observation || only2d}
+            disabled={isObservation || only2d}
           >
             {t("Profile")}
           </Nav.Link>
@@ -445,7 +438,7 @@ export default function PointWindow({
         <Nav.Item>
           <Nav.Link
             eventKey={TabEnum.CTD}
-            disabled={plotData.observation || !hasTempSal || only2d}
+            disabled={isObservation || !hasTempSal || only2d}
           >
             {t("CTD Profile")}
           </Nav.Link>
@@ -453,7 +446,7 @@ export default function PointWindow({
         <Nav.Item>
           <Nav.Link
             eventKey={TabEnum.TS}
-            disabled={plotData.observation || !hasTempSal || only2d}
+            disabled={isObservation || !hasTempSal || only2d}
           >
             {t("T/S Diagram")}
           </Nav.Link>
@@ -461,7 +454,7 @@ export default function PointWindow({
         <Nav.Item>
           <Nav.Link
             eventKey={TabEnum.SOUND}
-            disabled={plotData.observation || !hasTempSal || only2d}
+            disabled={isObservation || !hasTempSal || only2d}
           >
             {t("Sound Speed Profile")}
           </Nav.Link>
@@ -469,13 +462,13 @@ export default function PointWindow({
         <Nav.Item>
           <Nav.Link
             eventKey={TabEnum.OBSERVATION}
-            disabled={!plotData.observation || only2d}
+            disabled={!isObservation || only2d}
           >
             {t("Observation")}
           </Nav.Link>
         </Nav.Item>
         <Nav.Item>
-          <Nav.Link eventKey={TabEnum.MOORING} disabled={plotData.observation}>
+          <Nav.Link eventKey={TabEnum.MOORING} disabled={isObservation}>
             {t("Virtual Mooring")}
           </Nav.Link>
         </Nav.Item>
@@ -493,8 +486,8 @@ export default function PointWindow({
             plotType={plotType}
             query={plotQuery}
             permlink_subquery={permlink_subquery}
-            featureId={plotData.id}
-            action={action}
+            featureId={feature.id}
+            updateSubquery={updateSubquery}
             size={plotSize}
             dpi={plotDpi}
           />
@@ -505,9 +498,8 @@ export default function PointWindow({
 }
 
 PointWindow.propTypes = {
-  plotData: PropTypes.object.isRequired,
+  feature: PropTypes.object.isRequired,
   mapSettings: PropTypes.object,
-  names: PropTypes.array,
   action: PropTypes.func,
   init: PropTypes.object,
   updateDataset: PropTypes.func,

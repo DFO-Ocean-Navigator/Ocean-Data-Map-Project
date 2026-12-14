@@ -11,18 +11,15 @@ export default function HoverPopup({
   coordinates,
   dataset,
   popupElement,
-  overlayId,
 }) {
   const [featureTable, setFeatureTable] = useState(null);
 
+  const overlayRef = useRef(null);
+
   useEffect(() => {
-    let overlay = new Overlay({
-      id: overlayId,
-      element: popupElement.current,
-      autoPan: false,
-      offset: [0, -10],
-      positioning: "bottom-center",
-    });
+    const overlay = overlayRef.current;
+
+    if (!map || !overlay) return;
 
     overlay.setPosition(coordinates);
 
@@ -33,7 +30,17 @@ export default function HoverPopup({
         map.removeOverlay(overlay);
       }
     };
-  }, []);
+  }, [map, coordinates]);
+
+  if (!overlayRef.current) {
+    overlayRef.current = new Overlay({
+      id: "hover-popup",
+      element: popupElement.current,
+      autoPan: false,
+      offset: [0, -10],
+      positioning: "bottom-center",
+    });
+  }
 
   const [longitude, latitude] = toLonLat(
     coordinates.slice(),
@@ -135,7 +142,7 @@ export default function HoverPopup({
     }
   }
 
-  return (
+  return overlayRef.current ? (
     <>
       {featureTable}
       <table>
@@ -143,7 +150,7 @@ export default function HoverPopup({
           <tr>
             <td>Bathymetry</td>
             <td>
-              {Number.isFinite(pointDepth.data)
+              {Number.isFinite(pointDepth?.data)
                 ? `${pointDepth.data.toFixed(1)} m`
                 : "N/A"}
             </td>
@@ -151,7 +158,7 @@ export default function HoverPopup({
           <tr>
             <td>{dataset.variable.value}</td>
             <td>
-              {Number.isFinite(pointData.data)
+              {Number.isFinite(pointData?.data)
                 ? `${pointData.data.toFixed(2)} ${dataset.variable.units}`
                 : "N/A"}
             </td>
@@ -159,5 +166,5 @@ export default function HoverPopup({
         </tbody>
       </table>
     </>
-  );
+  ) : null;
 }

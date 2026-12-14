@@ -39,7 +39,8 @@
     "react-draggable": "^4.4.6",
     "react-fontawesome": "^1.7.1",
     "react-ga": "^3.3.1",
-    "react-i18next": "^12.3.1"
+    "react-i18next": "^12.3.1",
+    "uuid": "^14.0.3"
   },
   "devDependencies": {
     "@babel/core": "^8.0.1",

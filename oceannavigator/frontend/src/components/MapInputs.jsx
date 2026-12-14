@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useContext } from "react";
 import Button from "react-bootstrap/Button";
 import OverlayTrigger from "react-bootstrap/OverlayTrigger";
 import Tooltip from "react-bootstrap/Tooltip";
@@ -12,39 +12,50 @@ import ObservationTools from "./ObservationTools.jsx";
 
 import { useTranslation } from "react-i18next";
 
-export default function MapInputs(props) {
+import { MapSettingsContext } from "../contexts/MapContext.jsx";
+
+export default function MapInputs({
+  dataset0,
+  dataset1,
+  updateDataset0,
+  updateDataset1,
+  uiSettings,
+  updateUI,
+  compareDatasets,
+  action,
+  toggleCompare,
+  showCompare,
+  show,
+}) {
+  const { mapSettings, updateMapSettings } = useContext(MapSettingsContext);
   const { t } = useTranslation();
 
-  const drawingTools = props.uiSettings.showDrawingTools ? (
+  const drawingTools = uiSettings.showDrawingTools ? (
     <DrawingTools
-      uiSettings={props.uiSettings}
-      updateUI={props.updateUI}
-      action={props.action}
-      featureType={props.featureType}
+      uiSettings={uiSettings}
+      updateUI={updateUI}
+      action={action}
     />
   ) : null;
 
-  const observationTools = props.uiSettings.showObservationTools ? (
+  const observationTools = uiSettings.showObservationTools ? (
     <ObservationTools
-      action={props.action}
-      uiSettings={props.uiSettings}
-      updateUI={props.updateUI}
+      action={action}
+      uiSettings={uiSettings}
+      updateUI={updateUI}
     />
   ) : null;
 
-  const hideDataSwitch = props.showCompare ? (
+  const hideDataSwitch = showCompare ? (
     <OverlayTrigger
       placement="top"
       overlay={<Tooltip id="tooltip">{t("Hide Data Layer")}</Tooltip>}
     >
       <Button
         className="hide-data-button"
-        onClick={() => {
-          props.updateMapSettings(
-            "hideDataLayer",
-            !props.mapSettings.hideDataLayer,
-          );
-        }}
+        onClick={() =>
+          updateMapSettings("hideDataLayer", !mapSettings.hideDataLayer)
+        }
       >
         <FontAwesomeIcon icon={faEyeSlash} size="2xs" />
       </Button>
@@ -52,44 +63,44 @@ export default function MapInputs(props) {
   ) : null;
 
   return (
-    <Fade in={props.show}>
-        <div className="map-inputs-container">
-          {drawingTools}
-          {observationTools}
-          <div className="dataset-selector-container">
+    <Fade in={show}>
+      <div className="map-inputs-container">
+        {drawingTools}
+        {observationTools}
+        <div className="dataset-selector-container">
+          <div className={"map-inputs"}>
+            <DatasetPanel
+              key="map-inputs-dataset0-panel"
+              id="map-inputs-dataset0-panel"
+              mountedDataset={dataset0}
+              onUpdate={updateDataset0}
+              mapSettings={mapSettings}
+              horizontalLayout={true}
+              showTimeSlider={!compareDatasets}
+              showCompare={showCompare}
+              compareDatasets={compareDatasets}
+              toggleCompare={toggleCompare}
+              datasetSearch={true}
+            />
+            {showCompare ? hideDataSwitch : null}
+          </div>
+          {compareDatasets ? (
             <div className={"map-inputs"}>
               <DatasetPanel
-                key="map-inputs-dataset0-panel"
-                id="map-inputs-dataset0-panel"
-                mountedDataset={props.dataset0}
-                onUpdate={props.updateDataset0}
-                mapSettings={props.mapSettings}
-                action={props.action}
+                key="map-inputs-dataset1-panel"
+                id="map-inputs-dataset1-panel"
+                mountedDataset={dataset1}
+                onUpdate={updateDataset1}
+                mapSettings={mapSettings}
+                action={action}
                 horizontalLayout={true}
-                showTimeSlider={!props.compareDatasets}
-                showCompare={props.showCompare}
-                compareDatasets={props.compareDatasets}
-                datasetSearch={true}
+                showTimeSlider={!compareDatasets}
+                showSearchBtn={true}
               />
-              {props.showCompare ? hideDataSwitch : null}
             </div>
-            {props.compareDatasets ? (
-              <div className={"map-inputs"}>
-                <DatasetPanel
-                  key="map-inputs-dataset1-panel"
-                  id="map-inputs-dataset1-panel"
-                  mountedDataset={props.dataset1}
-                  onUpdate={props.updateDataset1}
-                  mapSettings={props.mapSettings}
-                  action={props.action}
-                  horizontalLayout={true}
-                  showTimeSlider={!props.compareDatasets}
-                  showSearchBtn={true}
-                />
-              </div>
-            ) : null}
-          </div>
+          ) : null}
         </div>
-     </Fade>
+      </div>
+    </Fade>
   );
 }
