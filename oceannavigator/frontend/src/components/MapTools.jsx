@@ -20,7 +20,7 @@ import Fade from "react-bootstrap/Fade";
 import { useTranslation } from "react-i18next";
 
 export default function MapTools(props) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
 
   const handleDrawing = () => {
     if (!props.uiSettings.showDrawingTools) {

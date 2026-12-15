@@ -15,7 +15,7 @@ export default function variableSelector({
   multipleVariables = false,
   horizontalLayout = false,
 }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
 
   let variables = useGetDatasetVariables(dataset);
 

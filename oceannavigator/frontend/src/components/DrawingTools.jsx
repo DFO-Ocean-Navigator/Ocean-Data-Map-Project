@@ -6,7 +6,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useTranslation } from "react-i18next";
 
 export default function DrawingTools(props) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
 
   const radios = [
     { name: t("Point"), value: "Point" },

@@ -7,7 +7,7 @@ export default function ImageSize({ id, title, onUpdate }) {
   const [height, setHeight] = useState(7);
   const [dpi, setDpi] = useState(144);
 
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
 
   const changed = (key, value) => {
     const num = parseFloat(value);

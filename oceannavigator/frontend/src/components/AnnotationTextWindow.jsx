@@ -7,7 +7,7 @@ export default function AnnotationTextWindow(props) {
   const [inputText, setInputText] = useState("");
   const [mode, setMode] = useState("point"); // "point", "distance", or "area"
 
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
 
   const onSubmit = () => {
     const text = inputText.trim();

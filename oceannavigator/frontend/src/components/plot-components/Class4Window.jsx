@@ -30,7 +30,7 @@ export default function Class4Window({
   const class4Forecasts = useGetClass4Forecasts(class4type, plotData.id);
   const class4Models = useGetClass4Models(class4type, plotData.id);
 
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
 
   const handleErrorUpdate = (_, value) => {
     setError(

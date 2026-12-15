@@ -13,7 +13,7 @@ import ObservationTools from "./ObservationTools.jsx";
 import { useTranslation } from "react-i18next";
 
 export default function MapInputs(props) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
 
   const drawingTools = props.uiSettings.showDrawingTools ? (
     <DrawingTools

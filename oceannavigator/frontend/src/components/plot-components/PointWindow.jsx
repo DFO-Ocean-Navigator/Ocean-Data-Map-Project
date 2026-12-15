@@ -78,7 +78,7 @@ export default function PointWindow({
   );
   const [only2d, setOnly2d] = useState(false);
 
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
 
   const colormaps = useGetColormaps();
   const variables = useGetDatasetVariables(plotDataset);

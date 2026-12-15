@@ -21,7 +21,7 @@ export default function SubsetPanel(props) {
   const [outputFormat, setOutputFormat] = useState("NETCDF4");
   const [zip, setZip] = useState(false);
 
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
 
   useEffect(() => {
     setSubsetDataset({

@@ -41,7 +41,7 @@ export default function DatasetSelector({
   selected,
   horizontalLayout,
 }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
 
   const datasets = useGetDatasets();
 

@@ -115,6 +115,7 @@ def create_app() -> FastAPI:
         app=StaticFiles(directory="oceannavigator/frontend/dist/assets", html=True),
         name="assets",
     )
+
     app.frontend("/", directory="oceannavigator/frontend/dist", fallback="index.html")
 
     return app

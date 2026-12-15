@@ -13,7 +13,7 @@ export default function AreaQuiverSelector({
   children,
   onUpdate,
 }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
 
   const variables = useGetDatasetVariables(dataset, true, true);
 

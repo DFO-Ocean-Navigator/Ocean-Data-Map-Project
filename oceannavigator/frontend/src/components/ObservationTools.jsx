@@ -4,7 +4,7 @@ import { Button } from "react-bootstrap";
 import { useTranslation } from "react-i18next";
 
 export default function ObservationTools(props) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
 
   const observationSelect = (selection) => {
     let type = selection["type"];

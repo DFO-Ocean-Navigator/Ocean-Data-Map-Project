@@ -66,7 +66,7 @@ export default function ObservationSelector(props) {
   const [quantum, setQuantum] = useState("day");
   const [radius, setRadius] = useState(50);
 
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
 
   const timerange = useGetObservationTimeRange();
   const datatypes = useGetObservationDatatypes();

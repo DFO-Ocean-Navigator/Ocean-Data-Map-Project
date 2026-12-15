@@ -17,7 +17,7 @@ export default function QuiverSelector({
   horizontalLayout,
   enabled = true,
 }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
 
   const quiverVariables = useGetDatasetVariables(dataset, enabled, true);
 

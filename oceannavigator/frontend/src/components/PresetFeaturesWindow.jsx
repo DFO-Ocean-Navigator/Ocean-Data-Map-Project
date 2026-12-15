@@ -17,7 +17,7 @@ export default function PresetFeaturesWindow(props) {
   const [lineItems, setLineItems] = useState(null);
   const [areaItems, setAreaItems] = useState(null);
 
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
 
   useEffect(() => {
     GetPresetPointsPromise().then(

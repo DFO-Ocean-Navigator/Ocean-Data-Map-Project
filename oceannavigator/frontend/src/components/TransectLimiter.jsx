@@ -23,7 +23,7 @@ export default function TransectLimiter({
   const [limit, setLimit] = useState(initialLimit);
   const [value, setValue] = useState(initialValue);
 
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
 
   useEffect(() => {
     if (isNaN(propState) || propState === false) {
