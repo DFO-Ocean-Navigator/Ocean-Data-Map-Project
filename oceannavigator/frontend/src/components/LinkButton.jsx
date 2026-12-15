@@ -6,7 +6,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 import { useTranslation } from "react-i18next";
 
-export default function LinkButton(props) {
+export default function LinkButton({handleClick}) {
   const { t } = useTranslation();
 
   return (
@@ -16,9 +16,7 @@ export default function LinkButton(props) {
       overlay={<Tooltip id={"link-tooltip"}>{t("Get Link")}</Tooltip>}
     >
       <Button
-        onClick={() => {
-          props.action("permalink");
-        }}
+        onClick={handleClick}
         className="link-button"
       >
         <FontAwesomeIcon icon={faLink} />

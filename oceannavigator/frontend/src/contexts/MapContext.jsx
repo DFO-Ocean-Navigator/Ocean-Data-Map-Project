@@ -41,6 +41,7 @@ export function MapProvider({ children }) {
   const [drawFeatureType, setDrawFeatureType] = useState("Point");
   const [obsDrawActive, setObsDrawActive] = useState(false);
   const [obsDrawType, setObsDrawType] = useState("Point");
+  const [obsDrawRadius, setObsDrawRadius] = useState(50)
 
   const [plotFeatures, setPlotFeatures] = useState([]);
 
@@ -394,8 +395,10 @@ export function MapProvider({ children }) {
       setObsDrawActive,
       obsDrawType,
       setObsDrawType,
+      obsDrawRadius,
+      setObsDrawRadius
     }),
-    [drawActive, drawFeatureType, obsDrawActive, obsDrawType],
+    [drawActive, drawFeatureType, obsDrawActive, obsDrawType, obsDrawRadius],
   );
 
   const featuresValue = useMemo(

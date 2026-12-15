@@ -4,12 +4,9 @@ import { faRotateLeft } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useTranslation } from "react-i18next";
 
-import {
-  MapToolsContext,
-  MapFeaturesContext,
-} from "../contexts/MapContext";
+import { MapToolsContext, MapFeaturesContext } from "../contexts/MapContext";
 
-export default function DrawingTools(props) {
+export default function DrawingTools({ updateUI }) {
   const { setDrawActive, drawFeatureType, setDrawFeatureType } =
     useContext(MapToolsContext);
   const { removeLastUserFeature, clearMapFeatures } =
@@ -36,7 +33,7 @@ export default function DrawingTools(props) {
   };
 
   const handleClose = () => {
-    props.updateUI({ showDrawingTools: false });
+    updateUI({ showDrawingTools: false });
     setDrawActive(false);
   };
 

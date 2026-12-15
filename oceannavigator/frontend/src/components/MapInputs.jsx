@@ -22,8 +22,8 @@ export default function MapInputs({
   uiSettings,
   updateUI,
   compareDatasets,
-  action,
   toggleCompare,
+  setObservationArea,
   showCompare,
   show,
 }) {
@@ -31,19 +31,11 @@ export default function MapInputs({
   const { t } = useTranslation();
 
   const drawingTools = uiSettings.showDrawingTools ? (
-    <DrawingTools
-      uiSettings={uiSettings}
-      updateUI={updateUI}
-      action={action}
-    />
+    <DrawingTools updateUI={updateUI} />
   ) : null;
 
   const observationTools = uiSettings.showObservationTools ? (
-    <ObservationTools
-      action={action}
-      uiSettings={uiSettings}
-      updateUI={updateUI}
-    />
+    <ObservationTools updateUI={updateUI} setObservationArea={setObservationArea}/>
   ) : null;
 
   const hideDataSwitch = showCompare ? (
@@ -92,7 +84,6 @@ export default function MapInputs({
                 mountedDataset={dataset1}
                 onUpdate={updateDataset1}
                 mapSettings={mapSettings}
-                action={action}
                 horizontalLayout={true}
                 showTimeSlider={!compareDatasets}
                 showSearchBtn={true}

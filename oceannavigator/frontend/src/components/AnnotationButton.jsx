@@ -6,11 +6,11 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 import { useTranslation } from "react-i18next";
 
-export default function AnnotationButton(props) {
+export default function AnnotationButton({ updateUI }) {
   const { t } = useTranslation();
 
   const handleClick = () => {
-    props.updateUI({
+    updateUI({
       modalType: "annotation",
       showModal: true,
     });

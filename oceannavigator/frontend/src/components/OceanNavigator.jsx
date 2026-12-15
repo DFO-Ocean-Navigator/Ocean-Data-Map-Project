@@ -87,32 +87,6 @@ export default function OceanNavigator({}) {
     }
   }, []);
 
-  const action = (name, arg, arg2) => {
-    switch (name) {
-      case "drawObsPoint":
-        mapRef.current.drawObsPoint();
-        break;
-      case "setObsArea":
-        if (arg) {
-          setObservationArea(arg);
-          updateUI({ modalType: "observationSelect", showModal: true });
-        }
-        break;
-      case "setObsQuery":
-        if (arg) {
-          setObservationQuery(arg);
-        }
-        break;
-      case "toggleCompare":
-        setCompareDatasets((prevCompare) => !prevCompare);
-        break;
-      case "permalink":
-        setSubquery(arg);
-        setShowPermalink(true);
-        break;
-    }
-  };
-
   const updateDataset0 = (key, value) => {
     switch (key) {
       case "dataset":
@@ -235,7 +209,6 @@ export default function OceanNavigator({}) {
       );
       modalTitle = t("Report Bug");
       break;
-
     case "presetFeatures":
       modalBodyContent = <PredefinedFeaturesWindow handleClose={closeModal} />;
       modalTitle = "Preset Features";
@@ -255,8 +228,8 @@ export default function OceanNavigator({}) {
       modalBodyContent = (
         <ObservationSelector
           area={observationArea}
-          action={action}
           handleClose={closeModal}
+          setObsQuery={setObservationQuery}
         />
       );
       modalTitle = "Select Observations";
@@ -305,23 +278,24 @@ export default function OceanNavigator({}) {
           )}
         </div>
         <MinimizedPlotBar />
-        <AnnotationButton
-          uiSettings={uiSettings}
-          updateUI={updateUI}
-          action={action}
-        />
+        <AnnotationButton updateUI={updateUI} />
         <HideOverlaysToggle
           showOverlays={showOverlays}
           onChange={setShowOverlays}
         />
-        <LinkButton action={action} />
-        <BugReportButton action={action} updateUI={updateUI} />
+        <LinkButton handleClick={() => setShowPermalink((prev) => !prev)} />
+        <BugReportButton
+          generatePermLink={generatePermLink}
+          updateUI={updateUI}
+        />
         <ToggleLanguage />
       </div>
       <MapContainer
         dataset0={dataset0}
         dataset1={dataset1}
         compareDatasets={compareDatasets}
+        updateUI={updateUI}
+        setObservationArea={setObservationArea}
       />
       <MapInputs
         dataset0={dataset0}
@@ -331,8 +305,8 @@ export default function OceanNavigator({}) {
         uiSettings={uiSettings}
         updateUI={updateUI}
         compareDatasets={compareDatasets}
-        action={action}
         toggleCompare={() => setCompareDatasets((prevCompare) => !prevCompare)}
+        setObservationArea={setObservationArea}
         showCompare={true}
         show={showOverlays}
       />

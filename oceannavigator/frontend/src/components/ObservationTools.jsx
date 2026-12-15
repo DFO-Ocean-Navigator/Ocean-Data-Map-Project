@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 
 import { MapFeaturesContext, MapToolsContext } from "../contexts/MapContext";
 
-export default function ObservationTools(props) {
+export default function ObservationTools({ updateUI, setObservationArea }) {
   const { setObsDrawActive, setObsDrawType } = useContext(MapToolsContext);
 
   const { loadMapFeatures } = useContext(MapFeaturesContext);
@@ -28,11 +28,13 @@ export default function ObservationTools(props) {
   };
 
   const handleClose = () => {
-    props.updateUI({ showDrawingTools: false, showObservationTools: false });
+    setObservationArea([])
+    updateUI({ showDrawingTools: false, showObservationTools: false });
   };
 
   const handleAll = () => {
-    props.updateUI({ modalType: "observationSelect", showModal: true });
+    setObservationArea([])
+    updateUI({ modalType: "observationSelect", showModal: true });
   };
 
   const handlePoint = () => {
@@ -42,7 +44,7 @@ export default function ObservationTools(props) {
 
   const handleArea = () => {
     setObsDrawType("Polygon");
-    props.action("drawObsArea");
+    setObsDrawActive(true);
   };
 
   const handleDrifters = () => {
@@ -58,7 +60,7 @@ export default function ObservationTools(props) {
   };
 
   const handleClass4 = () => {
-    props.updateUI({ modalType: "class4Selector", showModal: true });
+    updateUI({ modalType: "class4Selector", showModal: true });
   };
 
   return (

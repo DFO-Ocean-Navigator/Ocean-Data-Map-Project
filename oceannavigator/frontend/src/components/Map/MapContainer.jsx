@@ -88,7 +88,13 @@ var proj3031 = getProjection("EPSG:3031");
 proj3031.setWorldExtent([-180.0, -90.0, 180.0, 0.0]);
 proj3031.setExtent(MAP_EXTENT["EPSG:3031"]);
 
-export default function MapContainer({ dataset0, dataset1, compareDatasets }) {
+export default function MapContainer({
+  dataset0,
+  dataset1,
+  compareDatasets,
+  updateUI,
+  setObservationArea,
+}) {
   const { map0, setMap0, map1, setMap1, view, setView, updateMapView } =
     useContext(MapInstancesContext);
   const { mapSettings } = useContext(MapSettingsContext);
@@ -151,7 +157,6 @@ export default function MapContainer({ dataset0, dataset1, compareDatasets }) {
     });
 
     setView(newView);
-
   }, [view, mapSettings.projection, map0, map1]);
 
   useEffect(() => {
@@ -238,6 +243,8 @@ export default function MapContainer({ dataset0, dataset1, compareDatasets }) {
         <DrawObs
           map={map0}
           source={obsDrawLayerSource}
+          updateUI={updateUI}
+          setObservationArea={setObservationArea}
           projection={mapSettings.projection}
         />
       </Map>
@@ -289,6 +296,8 @@ export default function MapContainer({ dataset0, dataset1, compareDatasets }) {
           <DrawObs
             map={map1}
             source={obsDrawLayerSource}
+            updateUI={updateUI}
+            setObservationArea={setObservationArea}
             projection={mapSettings.projection}
           />
         </Map>

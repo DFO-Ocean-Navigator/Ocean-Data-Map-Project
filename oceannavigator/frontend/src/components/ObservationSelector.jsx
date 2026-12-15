@@ -51,7 +51,11 @@ const PLATFORMS = [
   { id: "glider", value: "Glider" },
 ];
 
-export default function ObservationSelector({ area, action, handleClose }) {
+export default function ObservationSelector({
+  area,
+  handleClose,
+  setObsQuery,
+}) {
   const [startDate, setStartDate] = useState(
     new Date(new Date().setDate(new Date().getDate() - 30)),
   );
@@ -145,7 +149,7 @@ export default function ObservationSelector({ area, action, handleClose }) {
       })
       .join("&");
     if (type == "track") {
-      action("setObsQuery", {
+      setObsQuery({
         startDate,
         endDate,
         quantum,
@@ -154,7 +158,7 @@ export default function ObservationSelector({ area, action, handleClose }) {
     } else {
       loadMapFeatures("observation_points", result);
     }
-    handleClose()
+    handleClose();
   };
 
   return (
@@ -190,7 +194,7 @@ export default function ObservationSelector({ area, action, handleClose }) {
         <Card.Header className="obs-card-header">
           <Card.Title>Date &amp; Variable Filters</Card.Title>
         </Card.Header>
-        <Card.Body className="obs-card-body">
+       <Card.Body className="obs-card-body">
           <div>
             <h1 className="obs-input-label">Start Date</h1>
             <DatePicker
@@ -364,5 +368,6 @@ export default function ObservationSelector({ area, action, handleClose }) {
 //***********************************************************************
 ObservationSelector.propTypes = {
   area: PropTypes.array,
-  action: PropTypes.func,
+  handleClose: PropTypes.func,
+  setObsQuery: PropTypes.func,
 };

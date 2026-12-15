@@ -6,12 +6,12 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 import { useTranslation } from "react-i18next";
 
-export default function BugReportButton(props) {
+export default function BugReportButton({generatePermLink, updateUI}) {
   const { t } = useTranslation();
 
   const handleClick = () => {
-    props.action("generatePermalink");
-    props.updateUI({
+    generatePermLink();
+    updateUI({
       modalType: "report",
       showModal: true,
     });
