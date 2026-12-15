@@ -11,12 +11,13 @@ export default function AnnotationTextWindow(props) {
 
   const onSubmit = () => {
     const text = inputText.trim();
-    if (mode === "distance") {
-      props.mapRef.current.startDistanceDraw(text);
-    } else if (mode === "area") {
-      props.mapRef.current.startAreaDraw(text);
-    } else {
+    if (mode == "point") {
       props.mapRef.current.addAnnotationLabel(text);
+    } else {
+      props.mapRef.current.startAnnotationDraw(
+        mode === "distance" ? "LineString" : "Polygon",
+        text,
+      );
     }
     props.updateUI({ modalType: "", showModal: false });
   };

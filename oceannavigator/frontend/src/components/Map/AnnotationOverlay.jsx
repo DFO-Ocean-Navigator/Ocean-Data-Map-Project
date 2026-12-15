@@ -1,5 +1,6 @@
 import Overlay from "ol/Overlay.js";
 import { createPlotData } from "./utils";
+import { getArea } from "ol/sphere";
 
 export class AnnotationOverlay extends Overlay {
   constructor({
@@ -22,7 +23,9 @@ export class AnnotationOverlay extends Overlay {
 
     if (type === "Polygon" && feature) {
       position = feature.getGeometry().getInteriorPoint().getCoordinates();
-      const area = createPlotData([feature], projection).area;
+      const area = (
+        getArea(feature.getGeometry(), { projection }) / 1_000_000
+      ).toFixed(2);
       polygonArea = `Area: ${area} km²`;
     }
     const element = document.createElement("div");
@@ -61,10 +64,10 @@ export class AnnotationOverlay extends Overlay {
 
     // Single event listener
     this.handleEvents = this.handleEvents.bind(this);
-    element.addEventListener("click", this.handleEvents);
 
     if (type === "point")
       element.addEventListener("mousedown", this.handleEvents);
+      element.addEventListener("click", this.handleEvents);
   }
 
   handleEvents(e) {
