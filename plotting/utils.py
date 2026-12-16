@@ -8,6 +8,7 @@ import numpy as np
 import pint
 
 from oceannavigator.settings import get_settings
+from time import strftime
 
 settings = get_settings()
 
@@ -50,6 +51,9 @@ def get_mimetype(filetype: str):
         mime = "text/csv"
     elif filetype == "nc":
         mime = "application/postscript"
+    elif filetype == "jjyy":
+        mime = "text/plain"
+        filetype = "txt"
     else:
         filetype = "png"
         mime = "image/png"
@@ -276,3 +280,70 @@ def convert_to_imperial(use_imperial_units, depths, data, variables, variable_un
             variable_units[idx] = "lb/ft³"
 
     return depths, data, variable_units
+
+
+# Defining igoss_ascii Helper Functions:
+def format_igoss_header(points, time):
+    north_east_quad = 1
+    south_east_quad = 3
+    south_west_quad = 5
+    north_west_quad = 7
+    jjyy_cols = 7
+
+    igoss_header = np.array([], dtype=str)
+    for p in points:        
+        latitude = p[0]
+        longitude = p[1]
+        if latitude > 0. and longitude > 0. :
+            quad_id = north_east_quad
+        elif latitude < 0. and longitude > 0. :
+            quad_id = south_east_quad
+        elif latitude < 0. and longitude < 0. :
+            quad_id = south_west_quad
+        elif latitude > 0. and longitude < 0. :
+            quad_id = north_west_quad
+        
+        # convert decimal lat lon to deg & min
+        lat = int(np.floor(latitude))       
+        lat_min = int((latitude-lat)*60)
+        lon = int(np.floor(abs(longitude)))
+        lon_min = int((abs(longitude)-lon)*60)
+        dmy = time.strftime('%d%m%y')[0 : -2] + time.strftime('%d%m%y')[-1]
+        hm = time.strftime('%H%M/')
+        igoss_header = np.append(igoss_header, ["JJYY ", dmy, hm,
+            f"{quad_id}{lat:02.0f}{lat_min:02.0f}",
+            f"{lon:03.0f}{lon_min:02.0f}",
+            "88888", "04105"])
+    return np.reshape(igoss_header, (len(points), 1, jjyy_cols))
+
+
+def apply_lower_temp_limit(data):
+    return np.where(data <= -10, -9.9, data)  # JJYY lower temperature limit is -9.9
+
+
+def format_igoss_data(data, depths):
+    mask_indices = data.mask
+    data = apply_lower_temp_limit(data)
+    temp_str = np.char.replace(np.char.mod('%04.1f', data), '.', '')  # JJYY formatted temperatures
+    temp_str = np.char.replace(temp_str, '-', '5')                    # 5 is used to indicate negative temperatures
+    depths_str = np.char.mod('%02i', np.round(depths % 100))          # JJYY formatted depths
+    jjyy = np.char.add(depths_str, temp_str)
+    jjyy[mask_indices] = ''
+    return jjyy
+
+
+def insert_depth_division(depths, jjyy, mask_indices): 
+    depth_div = np.char.mod('999%02i', depths/100)
+    idx = np.where(depth_div[0, 0, :-1] != depth_div[0, 0, 1:])[0] + 1
+    depth_div[mask_indices] = ''
+    return np.insert(jjyy, idx, depth_div[:, :, idx], axis=2)
+
+
+def insert_closing_element(jjyy):
+    closing_element = ['00000', 'ONAV']
+    jjyy_cols = 7
+    for i in range(len(jjyy)):
+        data_idx = np.max(np.where(jjyy[i, :, :].flatten() != ''))
+        jjyy[i, :, data_idx+1:data_idx+3] = closing_element
+    igoss_data = np.pad(jjyy, ((0, 0), (0, 0), (0, jjyy_cols-jjyy.shape[2] % jjyy_cols)), 'constant', constant_values=(''))
+    return igoss_data
