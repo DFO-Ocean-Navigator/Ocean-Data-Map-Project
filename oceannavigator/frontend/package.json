@@ -52,6 +52,6 @@
     "sass-loader": "^13.3.3",
     "style-loader": "^3.3.4",
     "url-loader": "^4.1.1",
-    "vite": "^8.3.5"
+    "vite": "^8.4.4"
   }
 }
