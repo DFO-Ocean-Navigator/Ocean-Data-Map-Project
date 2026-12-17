@@ -514,7 +514,7 @@ def get_stations_radius(
         <= radDist
     )
 
-    return query.options(joinedload("platform")).all()
+    return session.execute(query).all()
 
 
 def get_meta_keys(session: Session, platform_types: List[str]) -> List[str]:

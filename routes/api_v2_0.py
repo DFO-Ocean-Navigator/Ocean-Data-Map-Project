@@ -1594,6 +1594,9 @@ def observation_point(
     else:
         stations = ob_queries.get_stations(session=db, **params)
 
+    if len(stations) == 0:
+        return {}
+
     if len(stations) > 500:
         stations = stations[:: round(len(stations) / 500)]
 
