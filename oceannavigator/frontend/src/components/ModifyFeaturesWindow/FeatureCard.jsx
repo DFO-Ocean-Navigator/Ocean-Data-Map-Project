@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useMemo, useRef, useState } from "react";
+import React, { useContext, useEffect, useMemo, useState } from "react";
 import Alert from "react-bootstrap/Alert";
 import Button from "react-bootstrap/Button";
 import Form from "react-bootstrap/Form";
@@ -15,7 +15,6 @@ export default function FeatureCard({
   handleRemoveFeature,
 }) {
   const [geometry, setGeometry] = useState(feature.geometry);
-  const [coordinates, setCoordinates] = useState(feature.geometry.coordinates);
   const [name, setName] = useState(feature.properties.name ?? "");
   const [coordinateAlerts, setCoordinateAlerts] = useState([]);
 
@@ -34,23 +33,25 @@ export default function FeatureCard({
 
   useEffect(() => {
     const timer = setTimeout(() => {
-      setGeometry({ ...geometry, coordinates: coordinates });
+      handleGeometryChange();
     }, 500);
 
     return () => clearTimeout(timer);
-  }, [coordinates]);
+  }, [geometry.coordinates]);
 
-  useEffect(() => {
+  const handleGeometryChange = () => {
     if (!geometry) return;
     let alerts = [];
-    const newCoords = geometry.coordinates;
+
     const newType = geometry.type;
-    for (let coord of newCoords) {
+    let coordinates = parseCoordinates();
+
+    for (let coordinate of coordinates) {
       if (
-        isNaN(Number(coord[0])) |
-        isNaN(Number(coord[1])) |
-        (coord[0].length === 0) |
-        (coord[1].length === 0)
+        isNaN(Number(coordinate[0])) |
+        isNaN(Number(coordinate[1])) |
+        (coordinate[0].length === 0) |
+        (coordinate[1].length === 0)
       ) {
         alerts.push(
           <Alert variant="warning" key={`invCoordAlert${alerts.length}`}>
@@ -58,13 +59,13 @@ export default function FeatureCard({
           </Alert>,
         );
       }
-      if ((coord[1] > 90) | (coord[1] < -90)) {
+      if ((coordinate[1] > 90) | (coordinate[1] < -90)) {
         alerts.push(
           <Alert variant="warning" key="invLatAlert">
             Latitude outside of expected range (-90°, 90°).
           </Alert>,
         );
-      } else if ((coord[0] > 360) | (coord[0] < -360)) {
+      } else if ((coordinate[0] > 360) | (coordinate[0] < -360)) {
         alerts.push(
           <Alert variant="warning" key="invLonAlert">
             Longitude outside of expected range (-360°, 360°).
@@ -73,9 +74,9 @@ export default function FeatureCard({
       }
     }
     if (
-      (newType === "Point" && newCoords.length < 1) |
-      (newType === "LineString" && newCoords.length < 2) |
-      (newType === "Polygon" && newCoords.length < 3)
+      (newType === "Point" && coordinates.length < 1) |
+      (newType === "LineString" && coordinates.length < 2) |
+      (newType === "Polygon" && coordinates.length < 3)
     ) {
       alerts.push(
         <Alert variant="warning" key="insufPtsAlert">
@@ -83,7 +84,7 @@ export default function FeatureCard({
         </Alert>,
       );
     }
-    if (newType === "Point" && newCoords.length > 1) {
+    if (newType === "Point" && coordinates.length > 1) {
       alerts.push(
         <Alert variant="warning" key="tooManyPtsAlert">
           Too many points for feature type.
@@ -92,46 +93,74 @@ export default function FeatureCard({
     }
 
     setCoordinateAlerts(alerts);
-    if (alerts.length === 0)
-      updateFeatureGeometry(feature.id, newType, newCoords);
-  }, [geometry]);
+    if (alerts.length === 0) updateFeatureGeometry(feature.id, geometry);
+  };
+
+  const parseCoordinates = () => {
+    // return coordinates in consistent array format for all geometries
+    let coordinates = [...geometry.coordinates];
+    if (geometry.type == "Point") coordinates = [coordinates];
+    if (geometry.type == "Polygon") coordinates = coordinates[0];
+
+    return coordinates;
+  };
 
   const updateCoordinate = (row, col, value) => {
-    let updatedCoords = [...coordinates];
-    if (updatedCoords.length < row) {
-      updatedCoords.push(["", ""]);
-    }
+    let coordinates = parseCoordinates();
+    if (coordinates.length < row) coordinates.push(["", ""]);
 
     let parsed = value
       .replace(/[^0-9.-]/g, "")
       .replace(/^(-)|-+/g, "$1")
       .replace(/^([^.]*\.)|\.+/g, "$1");
 
-    updatedCoords[row][col] = parsed;
-    setCoordinates(updatedCoords);
+    if (Number.isFinite(Number(parsed))) parsed = Number(parsed);
+
+    coordinates[row][col] = parsed;
+    if (geometry.type === "Point") coordinates = coordinates[0];
+    if (geometry.type === "Polygon") coordinates = [coordinates];
+
+    setGeometry((prevGeometry) => {
+      return { ...prevGeometry, coordinates };
+    });
   };
 
   const updateGeometryType = (e) => {
     let type = e.target.value;
+    let coordinates = parseCoordinates();
+    if (type == "Point") coordinates = coordinates[0];
+    if (type == "Polygon") coordinates = [coordinates];
 
-    setGeometry({
-      ...geometry,
-      type: type,
-    });
+    setGeometry({ type, coordinates });
+    handleGeometryChange();
   };
 
   const removeCoordinate = (index) => {
-    let nextCoords = [...coordinates];
-    nextCoords.splice(index, 1);
-    setCoordinates(nextCoords);
+    let coordinates = parseCoordinates();
+    coordinates.splice(index, 1);
+
+    setGeometry((prevGeometry) => {
+      return { ...prevGeometry, coordinates };
+    });
   };
 
   const addRow = () => {
-    setCoordinates([...coordinates, ["", ""]]);
+    let coordinates = parseCoordinates();
+    coordinates = [...coordinates, [0,0]]
+    if (geometry.type==="Polygon") coordinates = [coordinates]
+
+    setGeometry((prevGeometry) => {
+      return {
+        ...prevGeometry,
+        coordinates: coordinates,
+      };
+    });
   };
 
   const tableEntries = useMemo(() => {
-    if (!feature || coordinates.length === 0) return null;
+    if (!feature || geometry.coordinates.length === 0) return null;
+
+    let coordinates = parseCoordinates();
 
     return coordinates.map((coord, index) => {
       return (
@@ -174,7 +203,7 @@ export default function FeatureCard({
         </tr>
       );
     });
-  }, [feature, coordinates]);
+  }, [feature, geometry.coordinates]);
 
   return feature ? (
     <div className="feature-card">

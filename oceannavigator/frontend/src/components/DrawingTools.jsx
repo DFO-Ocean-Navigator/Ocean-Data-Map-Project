@@ -9,7 +9,7 @@ import { MapToolsContext, MapFeaturesContext } from "../contexts/MapContext";
 export default function DrawingTools({ updateUI }) {
   const { setDrawActive, drawFeatureType, setDrawFeatureType } =
     useContext(MapToolsContext);
-  const { removeLastUserFeature, clearMapFeatures } =
+  const { removeLastUserFeature, removeMapFeatures } =
     useContext(MapFeaturesContext);
   const { t } = useTranslation();
 
@@ -25,7 +25,7 @@ export default function DrawingTools({ updateUI }) {
   };
 
   const handleClear = () => {
-    clearMapFeatures();
+    removeMapFeatures({});
   };
 
   const handleUndo = () => {

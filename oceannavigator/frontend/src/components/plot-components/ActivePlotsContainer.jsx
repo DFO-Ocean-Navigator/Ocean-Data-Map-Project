@@ -83,7 +83,6 @@ const ActivePlotsContainer = ({
                 dataset1={dataset1}
                 feature={feature}
                 mapSettings={mapSettings}
-                names={names}
                 updateDataset0={updateDataset0}
                 updateDataset1={updateDataset1}
                 init={subquery}

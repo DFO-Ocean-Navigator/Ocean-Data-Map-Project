@@ -22,7 +22,7 @@ import { MapToolsContext, MapFeaturesContext } from "../contexts/MapContext";
 
 export default function MapTools({ uiSettings, updateUI, show }) {
   const { setDrawActive } = useContext(MapToolsContext);
-  const { addPlotFeatures, clearMapFeatures } = useContext(MapFeaturesContext);
+  const { addPlotFeatures, removeMapFeatures } = useContext(MapFeaturesContext);
   const { t } = useTranslation();
 
   const handleDrawing = () => {
@@ -150,7 +150,7 @@ export default function MapTools({ uiSettings, updateUI, show }) {
           <Button
             key="reset-button"
             className="tool-button"
-            onClick={() => clearMapFeatures()}
+            onClick={() => removeMapFeatures({})}
           >
             <FontAwesomeIcon icon={faRotateLeft} />
           </Button>

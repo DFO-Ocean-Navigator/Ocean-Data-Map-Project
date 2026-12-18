@@ -494,26 +494,6 @@ export const generatePlotTitle = (feature) => {
   return title;
 };
 
-export function formatFeatureCoordinateArray(feature) {
-  let coordinates = feature.geometry.coordinates;
-
-  switch (feature.geometry.type) {
-    case "Point":
-      coordinates = coordinates.every(Array.isArray)
-        ? coordinates
-        : [coordinates];
-      break;
-    case "LineString":
-      coordinates = coordinates;
-      break;
-    case "Polygon":
-      coordinates = coordinates[0];
-      break;
-  }
-
-  feature.geometry.coordinates = coordinates;
-  return feature;
-}
 
 export function loadFeatures(source, view, size, featureType, featureId) {
   const projection = view.getProjection().getCode();
@@ -522,10 +502,10 @@ export function loadFeatures(source, view, size, featureType, featureId) {
 
   let url;
   let featureFilter = featureType;
-  if (["ocean_predict","riops_obs"].includes(featureType))
+  if (["ocean_predict", "riops_obs"].includes(featureType))
     featureFilter = "class4";
-  if (["point","line","area"].includes(featureType))
-    featureFilter = "predefined";  
+  if (["point", "line", "area"].includes(featureType))
+    featureFilter = "predefined";
   let prevFeatures = source
     .getFeatures()
     .filter((feature) => feature.get("class") === featureFilter);

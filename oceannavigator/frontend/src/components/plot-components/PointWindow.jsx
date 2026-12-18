@@ -316,6 +316,9 @@ export default function PointWindow({
   let plotName = Array.isArray(feature.properties.name)
     ? feature.properties.name
     : [feature.properties.name];
+  let plotCoordinates = feature.geometry.coordinates.every(Array.isArray)
+    ? feature.geometry.coordinates
+    : [feature.geometry.coordinates];
   let plotQuery = {
     dataset: plotDataset.id,
     names: plotName.map((name) => (name.length > 0 ? name : null)),
@@ -332,7 +335,7 @@ export default function PointWindow({
     case TabEnum.PROFILE:
       plotQuery = {
         ...plotQuery,
-        station: feature.geometry.coordinates,
+        station: plotCoordinates,
         showmap: showMap,
         unitSelection: plotDataset.unitSelection,
         time: plotDataset.time.id,
@@ -348,7 +351,7 @@ export default function PointWindow({
       let salId = variables.data.find((v) => /salin/i.test(v.value)).id;
       plotQuery = {
         ...plotQuery,
-        station: feature.geometry.coordinates,
+        station: plotCoordinates,
         showmap: showMap,
         unitSelection: plotDataset.unitSelection,
         time: plotDataset.time.id,
@@ -360,7 +363,7 @@ export default function PointWindow({
     case TabEnum.TS:
       plotQuery = {
         ...plotQuery,
-        station: feature.geometry.coordinates,
+        station: plotCoordinates,
         showmap: showMap,
         unitSelection: plotDataset.unitSelection,
         time: plotDataset.time.id,
@@ -370,7 +373,7 @@ export default function PointWindow({
     case TabEnum.SOUND:
       plotQuery = {
         ...plotQuery,
-        station: feature.geometry.coordinates,
+        station: plotCoordinates,
         showmap: showMap,
         unitSelection: plotDataset.unitSelection,
         time: plotDataset.time.id,
@@ -398,7 +401,7 @@ export default function PointWindow({
         variable_range: axisRange,
         showmap: showMap,
         unitSelection: plotDataset.unitSelection,
-        station: feature.geometry.coordinates,
+        station: plotCoordinates,
         depth: plotDataset.depth,
         starttime: plotDataset.starttime.id,
         endtime: plotDataset.time.id,

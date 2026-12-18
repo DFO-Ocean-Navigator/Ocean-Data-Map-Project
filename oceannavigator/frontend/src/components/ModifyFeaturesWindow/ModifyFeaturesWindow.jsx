@@ -20,18 +20,18 @@ export default function ModifyFeaturesWindow({ handleClose }) {
     getMapFeatures,
     updateSelectedFeatures,
     addMapFeature,
-    removeMapFeature,
+    removeMapFeatures,
     addPlotFeatures,
   } = useContext(MapFeaturesContext);
 
   const { t } = useTranslation();
 
   useEffect(() => {
-    const featureObjs = getMapFeatures({classFIlter:"user-added"});
+    const featureObjs = getMapFeatures({ classFilter: "user-added" });
     setFeatures(featureObjs);
   }, []);
 
-  const addFeature = ({ geometryType = "Point", coordinates = [["", ""]] }) => {
+  const addFeature = ({ geometryType = "Point", coordinates = [0,0] }) => {
     let newFeature = {
       type: "Feature",
       geometry: {
@@ -64,7 +64,7 @@ export default function ModifyFeaturesWindow({ handleClose }) {
           properties: {
             class: "user-added",
             selected: true,
-            name: ""
+            name: "",
           },
           id: `${selectedFeature.id}-${index}`,
         };
@@ -84,7 +84,7 @@ export default function ModifyFeaturesWindow({ handleClose }) {
     updatedFeatures.push(...pointFeatures);
     updatedFeatures.sort((a, b) => a.id.localeCompare(b.id));
 
-    removeMapFeature(selectedFeature.id);
+    removeMapFeatures({ featureIds: [selectedFeature.id] });
 
     setFeatures(updatedFeatures);
   };
@@ -124,7 +124,7 @@ export default function ModifyFeaturesWindow({ handleClose }) {
 
     for (let id of selectedFeatureIds) {
       updateSelectedFeatures(id, false);
-      removeMapFeature(id);
+      removeMapFeatures({ featureIds: [id] });
     }
 
     addMapFeature(combinedFeature);
@@ -138,7 +138,7 @@ export default function ModifyFeaturesWindow({ handleClose }) {
       }),
     );
 
-    removeMapFeature(featureId);
+    removeMapFeatures({ featureIds: [featureId] });
   };
 
   const updateSelected = (featureId, selected) => {

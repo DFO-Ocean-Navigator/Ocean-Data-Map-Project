@@ -169,7 +169,7 @@ export default function LineWindow({
           <>
             <Form.Check
               type="checkbox"
-              id={id + "_auto"}
+              id="auto-check"
               checked={autoScale}
               onChange={toggleAutoScale}
               label={"Auto Range"}

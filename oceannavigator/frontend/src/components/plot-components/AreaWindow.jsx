@@ -164,7 +164,7 @@ export default function AreaWindow({
           <>
             <Form.Check
               type="checkbox"
-              id={id + "_auto"}
+              id="auto-check"
               checked={autoScale}
               onChange={toggleAutoScale}
               label={"Auto Range"}
@@ -299,7 +299,7 @@ export default function AreaWindow({
         ? [feature.geometry.coordinates[0]]
         : [
             {
-              polygons: [feature.geometry.coordinates],
+              polygons: [feature.geometry.coordinates[0]],
               innerrings: [],
               name: "",
             },
@@ -308,7 +308,7 @@ export default function AreaWindow({
     const plotQuery = {
       dataset: dataset0.id,
       scale: scale.toString(),
-      name: feature.props.name,
+      name: feature.properties.name,
       plotTitle: plotTitle,
       colormap: compareDatasets
         ? diffColormap.toString()
