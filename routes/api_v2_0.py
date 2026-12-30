@@ -702,7 +702,12 @@ def subset_query(
         timestamp=int(time_range[0]),
         endtime=int(time_range[1]),
     ) as dataset:
-        working_dir, subset_filename = dataset.nc_data.subset(args)
+        try:
+            working_dir, subset_filename = dataset.nc_data.subset(args)
+        except ClientError as error:
+            raise HTTPException(
+                status_code=error.status_code, detail=error.message
+            ) from error
 
     return FileResponse(
         pathlib.Path(working_dir, subset_filename),

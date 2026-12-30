@@ -5,7 +5,7 @@ import unittest
 from unittest.mock import MagicMock, PropertyMock, patch
 
 from fastapi.testclient import TestClient
-from pytest import approx
+from pytest import approx, raises
 
 import routes.enums as e
 from oceannavigator import create_app
@@ -219,6 +219,45 @@ class TestAPIv2:
         response = self.client.get(self.api_links["subset"])
 
         assert response.status_code == 200
+
+    def test_classic_subset_endpoint(self):
+        url = self.api_links["subset"].replace("NETCDF4", "NETCDF3_CLASSIC")
+        response = self.client.get(url)
+
+        assert response.status_code == 200
+        assert response.content.startswith(b"CDF\x01")
+
+    @patch("data.netcdf_data.NETCDF3_MAX_OFFSET", 40_000)
+    def test_subset_too_large_for_classic(self):
+        # Each field fits on its own. Together they push the coordinates
+        # beyond the reduced offset limit, even if the file will be zipped.
+        url = self.api_links["subset"].replace("should_zip=0", "should_zip=1")
+        classic = url.replace("NETCDF4", "NETCDF3_CLASSIC")
+        response = self.client.get(classic)
+
+        assert response.status_code == 400
+        assert "NetCDF-4" in response.json()["detail"]
+        assert "Content-Disposition" not in response.headers
+        single_field = classic.replace("votemper,vosaline", "votemper")
+        assert self.client.get(single_field).status_code == 200
+        assert self.client.get(url).status_code == 200
+
+    @patch("xarray.Dataset.to_netcdf")
+    def test_classic_subset_writer_size_error(self, write):
+        # The complete header can push an otherwise valid offset over the limit.
+        write.side_effect = RuntimeError(
+            "NetCDF: One or more variable sizes violate format constraints"
+        )
+        url = self.api_links["subset"].replace("NETCDF4", "NETCDF3_CLASSIC")
+        response = self.client.get(url)
+
+        assert response.status_code == 400
+        assert "NetCDF-4" in response.json()["detail"]
+        assert "Content-Disposition" not in response.headers
+
+        write.side_effect = RuntimeError("Other write error")
+        with raises(RuntimeError, match="Other write error"):
+            self.client.get(url)
 
     def test_plot_map_endpoint(self):
         response = self.client.get(self.api_links["plot_map"])
