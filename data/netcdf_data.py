@@ -30,6 +30,10 @@ from oceannavigator.settings import get_settings
 from utils.errors import ClientError
 
 NETCDF3_MAX_OFFSET = 2**31 - 4  # Largest four-byte aligned CDF-1 offset.
+NETCDF3_SIZE_MESSAGE = (
+    "This subset is too large for NetCDF-3 Classic. Choose NetCDF-4 "
+    "or reduce the area, time range or number of variables."
+)
 
 
 def _check_classic_offsets(subset: xarray.Dataset) -> None:
@@ -40,7 +44,9 @@ def _check_classic_offsets(subset: xarray.Dataset) -> None:
 
     # Only the last variable can extend beyond the signed 32-bit offset limit.
     # Count a lower bound on its offset using four-byte padded numeric data.
-    offset = 32  # Magic, record count and three list headers.
+    # Magic, record count and three list headers, then at least 32 bytes
+    # per variable for its name, rank, attribute list, type, size and offset.
+    offset = 32 + 32 * len(variables)
     for var in variables[:-1]:
         if var.dtype.kind not in "biuf":
             continue
@@ -51,10 +57,7 @@ def _check_classic_offsets(subset: xarray.Dataset) -> None:
         offset += (var.size * itemsize + 3) // 4 * 4
 
     if offset > NETCDF3_MAX_OFFSET:
-        raise ClientError(
-            "This subset is too large for NetCDF-3 Classic. Choose NetCDF-4 "
-            "or reduce the area, time range or number of variables."
-        )
+        raise ClientError(NETCDF3_SIZE_MESSAGE)
 
 
 class NetCDFData(Data):
@@ -759,9 +762,21 @@ class NetCDFData(Data):
             _check_classic_offsets(subset)
             subset = subset.fillna(9999)
             encoding = {var: {"_FillValue": 9999} for var in subset.variables}
-            subset.to_netcdf(
-                working_dir + filename + ".nc", format=output_format, encoding=encoding
-            )
+            try:
+                subset.to_netcdf(
+                    working_dir + filename + ".nc",
+                    format=output_format,
+                    encoding=encoding,
+                )
+            except RuntimeError as error:
+                # Only the writer knows the full header size. netCDF4 reports
+                # NC_EVARSIZE as a RuntimeError without a numeric code.
+                if (
+                    str(error)
+                    != "NetCDF: One or more variable sizes violate format constraints"
+                ):
+                    raise
+                raise ClientError(NETCDF3_SIZE_MESSAGE) from error
         else:
             # Save subset normally
             subset.to_netcdf(working_dir + filename + ".nc", format=output_format)
